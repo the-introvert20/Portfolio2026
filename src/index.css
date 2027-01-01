@@ -100,3 +100,50 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 
 /* Match the square source's existing cover crop while using contain in the veil. */
 .portrait-veil{width:auto;height:100%;aspect-ratio:1;left:50%;right:auto;transform:translateX(-50%)}
+
+.intro-screen{
+  position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:2rem;
+  color:#E5EAF0;
+}
+.intro-screen .contours{opacity:.55}
+.intro-name{
+  font-family:var(--font-display);font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:600;letter-spacing:-.055em;line-height:1;
+  animation:intro-name-in 900ms cubic-bezier(.2,.65,.3,1) both;
+}
+.intro-controls{
+  display:flex;flex-direction:column;align-items:center;margin-top:2.75rem;
+  animation:intro-controls-in 750ms 300ms cubic-bezier(.2,.65,.3,1) both;
+}
+.intro-music{
+  border:1px solid #38B2AC;padding:.85rem 1.65rem;
+  font-family:var(--font-spec);font-size:.78rem;font-weight:500;letter-spacing:.1em;
+  color:#E5EAF0;background:transparent;
+  transition:background-color 220ms ease,color 220ms ease;
+}
+.intro-music:hover{background-color:rgba(56,178,172,.12)}
+.intro-silent{
+  position:relative;margin-top:1.4rem;font-family:var(--font-sans);font-size:.875rem;
+  color:#929BAA;transition:color 220ms ease;
+}
+.intro-silent::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;
+  background:#38B2AC;transform:scaleX(0);transform-origin:left;
+  transition:transform 220ms ease;
+}
+.intro-silent:hover{color:#E5EAF0}
+.intro-silent:hover::after,.intro-silent:focus-visible::after{transform:scaleX(1)}
+.intro-hint{margin-top:1.8rem;font-family:var(--font-spec);font-size:.68rem;letter-spacing:.04em;color:#707a89}
+@keyframes intro-name-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes intro-controls-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .intro-name{font-size:clamp(2.6rem,11vw,4rem)}
+  .intro-controls{margin-top:2.25rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-name,.intro-controls{animation:none}
+  .intro-music,.intro-silent,.intro-silent::after{transition:none}
+}
+.about .education-label{color:#38B2AC;font-weight:600}
+.about .education-institution .institution-name{color:#E8EDF5;font-weight:600}

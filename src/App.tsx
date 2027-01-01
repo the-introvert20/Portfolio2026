@@ -235,17 +235,17 @@ export default function App() {
               <p className="education-label">EDUCATION</p>
               <article className="education-entry">
                 <h3><span className="education-index">01</span><span className="education-title">B.Tech in Computer Science and Engineering</span></h3>
-                <p className="education-institution">THDC Institute of Hydropower Engineering and Technology<br />Tehri, Uttarakhand</p>
+                <p className="education-institution"><span className="institution-name">THDC Institute of Hydropower Engineering and Technology</span><br />Tehri, Uttarakhand</p>
                 <div className="education-meta"><span>2023 – 2027</span><span>CGPA <strong>6.77 / 10</strong></span></div>
               </article>
               <article className="education-entry">
                 <h3><span className="education-index">02</span><span className="education-title">Senior Secondary (CBSE)</span></h3>
-                <p className="education-institution">Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <p className="education-institution"><span className="institution-name">Jawahar Navodaya Vidyalaya, Dehradun</span></p>
                 <div className="education-meta"><span>2022</span><span>Percentage <strong>90.2%</strong></span></div>
               </article>
               <article className="education-entry">
                 <h3><span className="education-index">03</span><span className="education-title">Secondary (CBSE)</span></h3>
-                <p className="education-institution">Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <p className="education-institution"><span className="institution-name">Jawahar Navodaya Vidyalaya, Dehradun</span></p>
                 <div className="education-meta"><span>2020</span><span>Percentage <strong>94.0%</strong></span></div>
               </article>
             </div>
@@ -306,13 +306,15 @@ export default function App() {
       </main>
 
       {gate !== "gone" && <div className="fixed inset-0 z-50">
-        <div className="blade top-0 border-b border-line" style={{ transform: gate === "parting" ? "translateX(-100%)" : "" }} />
+        <div className="blade top-0" style={{ transform: gate === "parting" ? "translateX(-100%)" : "" }} />
         <div className="blade bottom-0" style={{ transform: gate === "parting" ? "translateX(100%)" : "" }} />
-        {gate === "closed" && <div className="absolute inset-0 isolate flex flex-col items-center justify-center gap-6"><Contours />
-          <p className="font-display text-3xl">Uttam Rawat</p>
-          <button autoFocus className="btn font-display text-xl" onClick={() => enter(true)}>TURN ON MUSIC</button>
-          <button className="underline text-mute text-sm" onClick={() => enter(false)}>Enter silently</button>
-          <p className="font-spec text-xs text-mute">F for fullscreen</p>
+        {gate === "closed" && <div className="intro-screen"><Contours />
+          <p className="intro-name">Uttam Rawat</p>
+          <div className="intro-controls">
+            <button autoFocus className="intro-music" onClick={() => enter(true)}>TURN ON MUSIC</button>
+            <button className="intro-silent" onClick={() => enter(false)}>Enter silently</button>
+            <p className="intro-hint">F for fullscreen</p>
+          </div>
         </div>}
       </div>}
       {open && <Dossier p={open} close={close} />}

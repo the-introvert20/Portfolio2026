@@ -26,15 +26,15 @@ function Scope({ velocity }: { velocity: () => number }) {
       v += (Math.min(Math.abs(velocity()), 60) - v) * 0.1;
       const p = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
       if (!still) t += 0.03 + v * 0.006;
-      g.fillStyle = "rgba(226,232,240,.25)";
+      g.fillStyle = "rgba(146,155,170,.35)";
       for (let i = 0; i * 8 < w; i++) g.fillRect(i * 8, h - (i % 10 ? 5 : 14), 1, 14);
       const wave = (color: string, shift: number, k: number) => {
         g.strokeStyle = color; g.beginPath();
         for (let i = 0; i <= w; i += 3) g.lineTo(i, h * 0.45 + Math.sin(i * (0.01 + x * 0.04) + t + shift) * k * (0.12 + (1 - y) * 0.18 + v / 200 + energy()) * h * Math.exp(-(((i / w - x) * 2.2) ** 2)) + Math.sin(i * 0.11 - t * 2) * 2);
         g.stroke();
       };
-      wave("rgba(226,232,240,.22)", 1.8, 0.7); wave("#38e8ff", 0, 1);
-      g.fillStyle = "#eef2f7"; g.fillRect(x * w, 0, 1, h); g.fillRect(p * (w - 2), h - 20, 2, 20);
+      wave("rgba(146,155,170,.35)", 1.8, 0.7); wave("#38B2AC", 0, 1);
+      g.fillStyle = "#E5EAF0"; g.fillRect(x * w, 0, 1, h); g.fillRect(p * (w - 2), h - 20, 2, 20);
       out.current!.textContent = `x ${x.toFixed(3)}  y ${y.toFixed(3)}  Δv ${v.toFixed(1)}  scroll ${(p * 100).toFixed(1).padStart(5, "0")}%`;
       raf = requestAnimationFrame(draw);
     };
@@ -209,7 +209,7 @@ export default function App() {
         <div className="stage">
           <div id="top"><section className="hero sec flex min-h-screen flex-col justify-end gap-8">
             <div className="grid items-end gap-8 md:items-start md:grid-cols-[3fr_1fr]">
-              <h1 className="text-[clamp(3rem,7vw,6.5rem)] tracking-tight text-balance">Don't Assume it Works, Prove it</h1>
+              <h1 className="text-[clamp(3rem,7vw,6.5rem)] tracking-tight text-balance">Don't Assume it Works, <span className="hero-headline-accent">Prove it</span></h1>
               <div><ProfileCard className="hero-profile" avatarUrl="/profile.webp" name="Uttam Rawat" title="AI Engineer / Software Developer" handle="uttamrawat" status="Online" showUserInfo onContactClick={() => { window.location.href = `mailto:${EMAIL}`; }} /></div>
             </div>
             <Scope velocity={velocity} />

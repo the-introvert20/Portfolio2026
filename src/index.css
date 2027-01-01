@@ -84,3 +84,19 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
   .about{gap:2rem;padding-top:8rem;padding-bottom:3rem;padding-right:1.5rem}
 }
 #root{isolation:isolate}.global-snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+.hero{--color-cal:#38B2AC;--color-mute:#929BAA}.hero h1{color:#E5EAF0}
+
+.hero .hero-headline-accent{color:#38B2AC}
+
+
+
+.portrait-original{display:block;width:100%;height:100%;object-fit:cover;object-position:bottom}
+.portrait-veil{position:absolute;inset:0;pointer-events:auto;touch-action:pan-y}
+.portrait-dither-row{display:flex;justify-content:flex-end;align-items:center}
+.portrait-dither-toggle{border:1px solid rgba(56,178,172,.45);background:#171b20;color:#38B2AC;border-radius:3px;padding:2px 6px;font:500 10px/15px var(--font-spec);letter-spacing:.04em}
+.portrait-dither-toggle:focus-visible{outline:2px solid #38B2AC;outline-offset:2px}
+.portrait-dither-row{position:relative;flex:none;min-height:20px}.portrait-dither-toggle{position:static!important;inset:auto!important;transform:none!important}
+
+/* Match the square source's existing cover crop while using contain in the veil. */
+.portrait-veil{width:auto;height:100%;aspect-ratio:1;left:50%;right:auto;transform:translateX(-50%)}

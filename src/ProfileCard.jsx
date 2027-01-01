@@ -1,6 +1,7 @@
+import DitherVeil from "./DitherVeil";
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Mail01Icon } from '@hugeicons/core-free-icons';
 
@@ -211,6 +212,7 @@ const ProfileCard = ({
   intro = true,
   className = ''
 }) => {
+  const [ditherEnabled, setDitherEnabled] = useState(true);
   const rootRef = useRef(null);
   const engineRef = useRef(null);
   const settings = { enableTilt, tiltStrength, parallax, mobileTiltSensitivity, intro };
@@ -442,19 +444,12 @@ const ProfileCard = ({
           </span>
           {photoContent}
           {avatarUrl && (
-            <img
-              className={PHOTO}
-              style={PHOTO_STYLE}
-              src={avatarUrl}
-              alt={name || ''}
-              loading="lazy"
-              draggable={false}
-            />
+            <div className={PHOTO} style={PHOTO_STYLE}><img className="portrait-original" src={avatarUrl} alt={name || ""} draggable={false} />{ditherEnabled && <DitherVeil src={avatarUrl} inkColor="#0b0b0c" paperColor="#f4f1ea" rimColor="#6366f1" fit="contain" pattern="floyd" palette="duotone" pixelSize={2} levels={2} contrast={1.15} brightness={0} revealRadius={200} softness={0.45} linger={1} rim={0} reverse={false} wander={false} clickBurst={true} className="portrait-veil" />}</div>
           )}
           {(name || title) && (
             <>
               <span className={LAYER} style={SCRIM_STYLE} />
-              <div className={INFO}>
+              <div className={INFO + " pointer-events-none"}>
                 {name && <h3 className={NAME}>{name}</h3>}
                 {title && <p className={TITLE}>{title}</p>}
               </div>
@@ -463,8 +458,10 @@ const ProfileCard = ({
           <span className={TILE_RIM} />
         </div>
 
+        {avatarUrl && <div className="portrait-dither-row"><button type="button" className="portrait-dither-toggle" aria-pressed={ditherEnabled} onClick={() => setDitherEnabled(v => !v)}>DITHER {ditherEnabled ? "ON" : "OFF"}</button></div>}
         {showUserInfo && (
-          <div className={FOOTER}>
+          <div className={FOOTER} style={{ position: "relative" }}>
+            
             {miniAvatarUrl && (
               <span className={AVATAR}>
                 <img className={AVATAR_IMAGE} src={miniAvatarUrl} alt="" loading="lazy" draggable={false} />

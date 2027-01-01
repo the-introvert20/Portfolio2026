@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { chapters, projects, toolkit, usedIn, experience, links, type Project } from "./data";
+import { chapters, projects, toolkit, experience, links, type Project } from "./data";
 import { preloadSfx, playHandoff, setSfxMuted } from "./utils/sfxAudio";
 import { playIntro, setIntroMuted, energy } from "./utils/ambientAudio";
 gsap.registerPlugin(ScrollTrigger);
@@ -73,7 +73,6 @@ export default function App() {
   const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
   const [sound, setSound] = useState(false);
   const [chapter, setChapter] = useState(0);
-  const [skill, setSkill] = useState("");
   const [open, setOpen] = useState<Project | null>(null);
   const [milestone, setMilestone] = useState(0);
   const [slide, setSlide] = useState(0);
@@ -192,7 +191,6 @@ export default function App() {
     };
   }, []);
 
-  const hit = skill in usedIn ? usedIn[skill] : -1;
   return (
     <>
       <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur">
@@ -268,16 +266,11 @@ export default function App() {
 
         <section id="toolkit" className="sec pin"><div className="iris">
           <h2>Toolkit</h2>
-          <p className="mt-2 text-sm text-mute" aria-live="polite">{hit >= 0 ? `${skill} was used in ${projects[hit].name}. Click to open it.` : "Point at a skill to trace it to a project."}</p>
-          <div className="mt-5 grid gap-8 md:grid-cols-[3fr_1fr]">
-            <div>{toolkit.map(([layer, items]) => <div key={layer} className="layer grid border-t border-line py-2 md:grid-cols-[9rem_1fr]">
+          <div className="mt-5">{toolkit.map(([layer, items]) => <div key={layer} className="layer grid border-t border-line py-2 md:grid-cols-[9rem_1fr]">
               <h3 className="text-sm">{layer}</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-4">{items.map((s) => <button key={s} className={`tile ${skill && skill !== s ? "opacity-25" : ""} ${skill === s ? "bg-slate text-cal" : ""}`}
-                onMouseEnter={() => setSkill(s)} onMouseLeave={() => setSkill("")} onFocus={() => setSkill(s)} onBlur={() => setSkill("")}
-                onClick={() => s in usedIn && setOpen(projects[usedIn[s]])}>{s}{s in usedIn && <i className="absolute right-1 top-1 h-1.5 w-1.5 bg-cal" />}</button>)}</div>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))]">{items.map((s) =>
+                <span key={s} className={`tile whitespace-nowrap transition-colors hover:bg-slate hover:text-cal ${s.length > 17 ? "col-span-2" : ""}`}>{s}</span>)}</div>
             </div>)}</div>
-            <ul className="hidden md:block self-start">{projects.map((p, i) => <li key={p.name}><button onClick={() => setOpen(p)} className={`w-full border-b py-4 text-left transition-transform ${hit === i ? "border-cal text-cal -translate-x-4" : "border-line"} ${skill && hit !== i ? "opacity-25" : ""}`}>{p.name}</button></li>)}</ul>
-          </div>
         </div></section>
 
         <section id="experience" className="sec grid gap-12 md:grid-cols-[1fr_2fr]">

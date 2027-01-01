@@ -7,12 +7,12 @@ export const projects: Project[] = [
  { name: "Movie Ticket Request App", meta: "Pega App Studio, Aug 2026", text: "Workflow application built during the Pega National Internship Program.", flow: ["Ticket request","Pega workflow","Outcome"] },
 ];
 export const toolkit: [string, string[]][] = [
- ["Languages", ["Python (DSA / LeetCode)","TypeScript","JavaScript","SQL"]],
- ["Frontend and motion", ["React","Vite","Tailwind CSS","Framer Motion","GSAP ScrollTrigger","Lenis"]],
- ["Backend, data and cloud", ["Supabase (Postgres)","Vercel","Google Cloud","Pega App Studio"]],
- ["AI and core CS", ["RAG","Machine Learning","GenAI","DBMS","Distributed Systems","DAA","Computer Networks","Compiler Design"]],
+ ["Languages", ["Python","TypeScript","JavaScript","SQL","C","C++"]],
+ ["Frontend", ["React","Next.js","Tailwind CSS","Streamlit"]],
+ ["Backend & data", ["REST APIs","Prisma","SQLite","Pandas","NumPy","Plotly","Google OAuth 2.0"]],
+ ["AI / ML", ["RAG","FAISS","SentenceTransformers","Whisper","Ollama","Groq","IBM watsonx.ai","IBM Granite","Watson Assistant"]],
+ ["Tools & platforms", ["Git","GitHub","VS Code","Vitest","Pega","IBM Cloud"]],
 ];
-export const usedIn: Record<string, number> = { RAG: 0, Vercel: 1, "Pega App Studio": 3 };
 export const experience: [string, string, string, string][] = [
  ["Dec 2026","2026","Agnirva AI Internship Program","Shortlisted. SWAYAM Plus under AICTE NEAT 5.0."],
  ["Aug–Sep 2026","2026","Pega National Internship Program","Pegasystems and SmartBridge. 5-week program, capstone and completion certificate."],

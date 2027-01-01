@@ -147,3 +147,38 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 }
 .about .education-label{color:#38B2AC;font-weight:600}
 .about .education-institution .institution-name{color:#E8EDF5;font-weight:600}
+
+/* Toolkit skill marks */
+#toolkit .tile::before{content:"";display:inline-block;width:15px;height:15px;margin-right:.4rem;vertical-align:-2px;background:var(--skill-logo) center / contain no-repeat}
+#toolkit .layer:nth-child(1) .tile:nth-child(1){--skill-logo:url('/skill-logos/python.svg')}
+#toolkit .layer:nth-child(1) .tile:nth-child(2){--skill-logo:url('/skill-logos/typescript.svg')}
+#toolkit .layer:nth-child(1) .tile:nth-child(3){--skill-logo:url('/skill-logos/javascript.svg')}
+#toolkit .layer:nth-child(1) .tile:nth-child(4){--skill-logo:url('/skill-logos/sql.svg')}
+#toolkit .layer:nth-child(1) .tile:nth-child(5){--skill-logo:url('/skill-logos/c.svg')}
+#toolkit .layer:nth-child(1) .tile:nth-child(6){--skill-logo:url('/skill-logos/cpp.svg')}
+#toolkit .layer:nth-child(2) .tile:nth-child(1){--skill-logo:url('/skill-logos/react.svg')}
+#toolkit .layer:nth-child(2) .tile:nth-child(2){--skill-logo:url('/skill-logos/nextjs.svg')}
+#toolkit .layer:nth-child(2) .tile:nth-child(3){--skill-logo:url('/skill-logos/tailwindcss.svg')}
+#toolkit .layer:nth-child(2) .tile:nth-child(4){--skill-logo:url('/skill-logos/streamlit.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(1){--skill-logo:url('/skill-logos/rest.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(2){--skill-logo:url('/skill-logos/prisma.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(3){--skill-logo:url('/skill-logos/sqlite.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(4){--skill-logo:url('/skill-logos/pandas.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(5){--skill-logo:url('/skill-logos/numpy.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(6){--skill-logo:url('/skill-logos/plotly.svg')}
+#toolkit .layer:nth-child(3) .tile:nth-child(7){--skill-logo:url('/skill-logos/google-oauth.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(1){--skill-logo:url('/skill-logos/rag.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(2){--skill-logo:url('/skill-logos/faiss.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(3){--skill-logo:url('/skill-logos/sentence-transformers.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(4){--skill-logo:url('/skill-logos/whisper.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(5){--skill-logo:url('/skill-logos/ollama.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(6){--skill-logo:url('/skill-logos/groq.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(7){--skill-logo:url('/skill-logos/ibm.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(8){--skill-logo:url('/skill-logos/ibm.svg')}
+#toolkit .layer:nth-child(4) .tile:nth-child(9){--skill-logo:url('/skill-logos/ibm.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(1){--skill-logo:url('/skill-logos/git.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(2){--skill-logo:url('/skill-logos/github.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(3){--skill-logo:url('/skill-logos/vscode.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(4){--skill-logo:url('/skill-logos/vitest.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(5){--skill-logo:url('/skill-logos/pega.svg')}
+#toolkit .layer:nth-child(5) .tile:nth-child(6){--skill-logo:url('/skill-logos/ibm.svg')}

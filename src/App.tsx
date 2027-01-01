@@ -221,33 +221,32 @@ export default function App() {
               <h2>About</h2>
               <div className="profile-intro">
                 <p>I'm Uttam Rawat, a final-year Computer Science student at THDC-IHET, graduating in 2027.</p>
-                <p>I build AI-powered and full-stack applications, with a particular interest in RAG systems, LLM applications, and making AI more useful for real-world problems.</p>
-                <p>I've worked with both local and cloud-based LLMs, built retrieval pipelines, and developed applications that combine data processing, backend logic, and interactive interfaces.</p>
-                <p>I'm interested in understanding what happens behind an AI system's output — not just the answer, but the process that produces it.</p>
+                <p>I build AI-powered and full-stack applications, focusing on RAG systems, LLM applications, and practical AI for real-world problems.</p>
+                <p>My work spans local and cloud-based LLMs, retrieval pipelines, and applications combining data processing, backend logic, and interactive interfaces. I'm interested in the process behind an AI system's output.</p>
               </div>
               <div className="profile-interests">
                 <h3>AREAS OF INTEREST</h3>
-                <p>AI Engineering · RAG Systems · LLM Applications · Full-stack Development · Workflow Automation</p>
+                <ul>
+                  {["AI Engineering", "RAG Systems", "LLM Applications", "Full-stack Development", "Workflow Automation"].map(interest => <li key={interest}>{interest}</li>)}
+                </ul>
               </div>
             </div>
             <div className="edu">
+              <p className="education-label">EDUCATION</p>
               <article className="education-entry">
-                <h3><span>01</span> — B.Tech in Computer Science and Engineering</h3>
-                <p>THDC Institute of Hydropower Engineering and Technology<br />Tehri, Uttarakhand</p>
-                <p className="education-date">2023 – 2027</p>
-                <p className="education-score">CGPA: <strong>6.77 / 10</strong></p>
+                <h3><span className="education-index">01</span><span className="education-title">B.Tech in Computer Science and Engineering</span></h3>
+                <p className="education-institution">THDC Institute of Hydropower Engineering and Technology<br />Tehri, Uttarakhand</p>
+                <div className="education-meta"><span>2023 – 2027</span><span>CGPA <strong>6.77 / 10</strong></span></div>
               </article>
               <article className="education-entry">
-                <h3><span>02</span> — Senior Secondary (CBSE)</h3>
-                <p>Jawahar Navodaya Vidyalaya, Dehradun</p>
-                <p className="education-date">2022</p>
-                <p className="education-score">Percentage: <strong>90.2%</strong></p>
+                <h3><span className="education-index">02</span><span className="education-title">Senior Secondary (CBSE)</span></h3>
+                <p className="education-institution">Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <div className="education-meta"><span>2022</span><span>Percentage <strong>90.2%</strong></span></div>
               </article>
               <article className="education-entry">
-                <h3><span>03</span> — Secondary (CBSE)</h3>
-                <p>Jawahar Navodaya Vidyalaya, Dehradun</p>
-                <p className="education-date">2020</p>
-                <p className="education-score">Percentage: <strong>94.0%</strong></p>
+                <h3><span className="education-index">03</span><span className="education-title">Secondary (CBSE)</span></h3>
+                <p className="education-institution">Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <div className="education-meta"><span>2020</span><span>Percentage <strong>94.0%</strong></span></div>
               </article>
             </div>
           </section></div>

@@ -1,0 +1,327 @@
+import ProfileCard from "./ProfileCard";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { chapters, projects, toolkit, usedIn, experience, links, type Project } from "./data";
+import { preloadSfx, playHandoff, setSfxMuted } from "./utils/sfxAudio";
+import { playIntro, setIntroMuted, energy } from "./utils/ambientAudio";
+gsap.registerPlugin(ScrollTrigger);
+import { Contours, Art } from "./art";
+const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+const EMAIL = "uttamrawat2102004@gmail.com";
+
+function Scope({ velocity }: { velocity: () => number }) {
+  const ref = useRef<HTMLCanvasElement>(null), out = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const c = ref.current!, g = c.getContext("2d")!;
+    let raf = 0, x = 0.5, y = 0.5, t = 0, v = 0;
+    const move = (e: PointerEvent) => { x = e.clientX / innerWidth; y = e.clientY / innerHeight; };
+    addEventListener("pointermove", move);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const draw = () => {
+      const d = devicePixelRatio, w = c.clientWidth, h = c.clientHeight;
+      if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      v += (Math.min(Math.abs(velocity()), 60) - v) * 0.1;
+      const p = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+      if (!still) t += 0.03 + v * 0.006;
+      g.fillStyle = "rgba(226,232,240,.25)";
+      for (let i = 0; i * 8 < w; i++) g.fillRect(i * 8, h - (i % 10 ? 5 : 14), 1, 14);
+      const wave = (color: string, shift: number, k: number) => {
+        g.strokeStyle = color; g.beginPath();
+        for (let i = 0; i <= w; i += 3) g.lineTo(i, h * 0.45 + Math.sin(i * (0.01 + x * 0.04) + t + shift) * k * (0.12 + (1 - y) * 0.18 + v / 200 + energy()) * h * Math.exp(-(((i / w - x) * 2.2) ** 2)) + Math.sin(i * 0.11 - t * 2) * 2);
+        g.stroke();
+      };
+      wave("rgba(226,232,240,.22)", 1.8, 0.7); wave("#38e8ff", 0, 1);
+      g.fillStyle = "#eef2f7"; g.fillRect(x * w, 0, 1, h); g.fillRect(p * (w - 2), h - 20, 2, 20);
+      out.current!.textContent = `x ${x.toFixed(3)}  y ${y.toFixed(3)}  Δv ${v.toFixed(1)}  scroll ${(p * 100).toFixed(1).padStart(5, "0")}%`;
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); };
+  }, [velocity]);
+  return <div className="border-y border-line"><canvas ref={ref} className="block h-[24vh] w-full" /><p ref={out} className="border-t border-line py-2 font-spec text-xs text-mute whitespace-pre-wrap" /></div>;
+}
+
+function Dossier({ p, close }: { p: Project; close: () => void }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    btn.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [close]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={p.name} data-lenis-prevent className="fixed inset-0 z-50 overflow-auto bg-ink p-6 md:p-16">
+      <button ref={btn} className="btn" onClick={close}>Close (Esc)</button>
+      <h2 className="mt-10">{p.name}</h2>
+      <p className="font-spec text-xs text-mute mt-3">{p.meta}</p>
+      <p className="mt-6 max-w-xl">{p.text}</p>
+      <svg viewBox="0 0 620 80" className="mt-10 w-full max-w-3xl" role="img" aria-label={p.flow.join(" to ")}>
+        {p.flow.map((s, i) => <g key={s} transform={`translate(${i * 220} 10)`}>
+          <rect width="178" height="56" fill="#0b0e14" stroke="#475569" />
+          <text x="89" y="33" textAnchor="middle" fill="#eef2f7" fontSize="13">{s}</text>
+          {i < 2 && <path d="M178 28h42m-7-5 7 5-7 5" stroke="#38e8ff" fill="none" />}
+        </g>)}
+      </svg>
+    </div>
+  );
+}
+
+export default function App() {
+  const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
+  const [sound, setSound] = useState(false);
+  const [chapter, setChapter] = useState(0);
+  const [skill, setSkill] = useState("");
+  const [open, setOpen] = useState<Project | null>(null);
+  const [milestone, setMilestone] = useState(0);
+  const [slide, setSlide] = useState(0);
+  const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLSpanElement>(null);
+  const lenis = useRef<Lenis>(), go = useRef((_: number) => {}), jump = useRef((_: number) => {});
+  const velocity = useRef(() => lenis.current?.velocity ?? 0).current;
+  const close = useRef(() => setOpen(null)).current;
+
+  const enter = (music: boolean) => {
+    preloadSfx(); setSound(music); setSfxMuted(!music);
+    if (music) playIntro();
+    setGate("parting"); setTimeout(() => setGate("gone"), 950);
+  };
+  const toggle = () => { const on = !sound; setSound(on); setSfxMuted(!on); setIntroMuted(!on); if (on) { preloadSfx(); playIntro(); } };
+
+  useEffect(() => {
+    const locked = gate === "closed" || !!open;
+    document.documentElement.style.overflow = locked ? "hidden" : "";
+    locked ? lenis.current?.stop() : lenis.current?.start();
+  }, [gate, open]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "f" || e.ctrlKey || e.metaKey) return;
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = root.current!, mm = gsap.matchMedia(el);
+    let stageST: ScrollTrigger | undefined, workST: ScrollTrigger | undefined, toolST: ScrollTrigger | undefined;
+    let current = 0;
+    const top = (id: string) => el.querySelector("#" + id)!.getBoundingClientRect().top + scrollY;
+    const bounds = () => chapters.map(([id], i) => i === 0 ? 0
+      : id === "about" && stageST ? (stageST.start + stageST.end) / 2
+      : (id === "work" && workST ? workST.start : top(id)) - innerHeight / 2);
+    const track = () => {
+      const b = bounds();
+      let i = 0; b.forEach((y, n) => { if (scrollY >= y) i = n; });
+      const end = b[i + 1] ?? document.documentElement.scrollHeight - innerHeight;
+      bar.current!.style.transform = `scaleY(${gsap.utils.clamp(0, 1, (scrollY - b[i]) / Math.max(1, end - b[i]))})`;
+      if (i !== current) { current = i; setChapter(i); playHandoff(); }
+    };
+
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const l = smooth ? new Lenis() : undefined;
+    lenis.current = l;
+    l?.stop();
+    l?.on("scroll", () => { ScrollTrigger.update(); track(); });
+    if (!l) addEventListener("scroll", track);
+    const tick = (t: number) => l?.raf(t * 1000);
+    gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
+
+    mm.add(MQ, () => {
+      const pin = (trigger: string, end: string) => ({ trigger, start: "top top", end, pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true });
+      const a = gsap.timeline({ scrollTrigger: pin(".stage", "+=140%"), defaults: { ease: "none" } })
+        .to(".hero", { filter: "blur(14px)", scale: 0.88, autoAlpha: 0 }, 0)
+        .fromTo(".about", { scale: 1.12, autoAlpha: 0 }, { scale: 1, autoAlpha: 1 }, 0.3)
+        .fromTo(".bio", { x: -80 }, { x: 0 }, 0.5).fromTo(".edu", { x: 80 }, { x: 0 }, 0.5)
+        .fromTo(".about .contours", { yPercent: 8 }, { yPercent: -8, duration: 1.5 }, 0);
+      stageST = a.scrollTrigger;
+
+      const t = el.querySelector<HTMLElement>(".track")!;
+      const dist = () => t.scrollWidth - t.parentElement!.clientWidth;
+      const skew = gsap.quickTo(".card", "skewX", { duration: 0.3 });
+      const settle = () => { skew(0); };
+      let idx = 0;
+      const h = gsap.to(t, { x: () => -dist(), ease: "none", scrollTrigger: { ...pin("#work", "+=250%"), onUpdate: (s) => {
+        skew(gsap.utils.clamp(-4, 4, s.getVelocity() / -400));
+        const n = Math.round(s.progress * 3);
+        if (n !== idx) { idx = n; setSlide(n); playHandoff(); }
+      } } });
+      workST = h.scrollTrigger;
+      ScrollTrigger.addEventListener("scrollEnd", settle);
+      gsap.utils.toArray<HTMLElement>(".card").forEach((c) => {
+        const st = { trigger: c, containerAnimation: h, start: "left 95%", end: "left 45%", scrub: true };
+        gsap.fromTo(c, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: st });
+        gsap.fromTo(c.querySelector(".art"), { xPercent: 8 }, { xPercent: -8, ease: "none", scrollTrigger: { ...st, start: "left right", end: "right left" } });
+      });
+      jump.current = (i) => { const s = workST!; l?.scrollTo(s.start + (i / 3) * (s.end - s.start)); };
+
+      const k = gsap.timeline({ scrollTrigger: pin("#toolkit", "+=120%") })
+        .fromTo(".iris", { clipPath: "inset(45% 45% 45% 45%)" }, { clipPath: "inset(0% 0% 0% 0%)" })
+        .fromTo(".layer", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", stagger: 0.4 });
+      toolST = k.scrollTrigger;
+
+      gsap.timeline({ scrollTrigger: { trigger: "#contact", start: "top bottom", end: "top top", scrub: 0.7 }, defaults: { ease: "none" } })
+        .fromTo(".bandA", { yPercent: 0 }, { yPercent: -101 }, 0)
+        .fromTo(".bandB", { yPercent: 0 }, { yPercent: 101 }, 0)
+        .from(".dock", { scale: 1.08 }, 0);
+
+      return () => { stageST = workST = toolST = undefined; jump.current = () => {}; ScrollTrigger.removeEventListener("scrollEnd", settle); };
+    });
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".spine", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 60%", end: "bottom 60%", scrub: 0.7 } });
+      gsap.utils.toArray<HTMLElement>(".mile").forEach((m, i) => ScrollTrigger.create({ trigger: m, start: "top 35%", end: "bottom 35%", onToggle: (s) => s.isActive && setMilestone(i) }));
+    }, el);
+
+    go.current = (i) => {
+      const id = chapters[i][0];
+      const y = i === 0 ? 0 : id === "about" && stageST ? stageST.end : id === "work" && workST ? workST.start
+        : id === "toolkit" && toolST ? toolST.end : top(id);
+      l ? l.scrollTo(y) : scrollTo(0, y);
+    };
+    let timer = 0;
+    const refresh = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+    const resize = () => { clearTimeout(timer); timer = window.setTimeout(refresh, 200); };
+    addEventListener("resize", resize); addEventListener("load", refresh);
+    let alive = true;
+    document.fonts.ready.then(() => alive && refresh());
+    return () => {
+      alive = false; clearTimeout(timer);
+      removeEventListener("resize", resize); removeEventListener("load", refresh); removeEventListener("scroll", track);
+      gsap.ticker.remove(tick); ctx.revert(); mm.revert(); l?.destroy();
+    };
+  }, []);
+
+  const hit = skill in usedIn ? usedIn[skill] : -1;
+  return (
+    <>
+      <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur">
+        <button className="font-display" onClick={() => go.current(0)}>UTTAM RAWAT</button>
+        <div className="flex gap-4">{chapters.slice(1).map(([id, n], i) => <button key={id} className={chapter === i + 1 ? "text-cal" : ""} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
+        <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
+      </nav>
+      <div className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 md:block font-spec text-[10px]">
+        {chapters.map(([id, n], i) => <button key={id} aria-label={n} className={`block w-8 border-t py-3 text-right ${chapter === i ? "text-cal border-cal" : "text-mute border-line"}`} onClick={() => go.current(i)}>0{i}</button>)}
+        <span className="block h-16 w-px mx-auto bg-line"><span ref={bar} className="block h-full bg-cal origin-top scale-y-0" /></span>
+      </div>
+
+      <main ref={root}>
+        <div className="stage">
+          <div id="top"><section className="hero sec flex min-h-screen flex-col justify-end gap-8">
+            <div className="grid items-end gap-8 md:items-start md:grid-cols-[3fr_1fr]">
+              <h1 className="text-[clamp(3rem,7vw,6.5rem)] tracking-tight text-balance">Don't Assume it Works, Prove it</h1>
+              <div><ProfileCard className="hero-profile" avatarUrl="/profile.webp" name="Uttam Rawat" title="AI Engineer / Software Developer" handle="uttamrawat" status="Online" showUserInfo onContactClick={() => { window.location.href = `mailto:${EMAIL}`; }} /></div>
+            </div>
+            <Scope velocity={velocity} />
+          </section></div>
+          <div id="about"><section className="about sec isolate grid min-h-screen content-center gap-12 md:grid-cols-2">
+            <Contours />
+            <div className="bio">
+              <p className="profile-label">01 / PROFILE</p>
+              <h2>About</h2>
+              <div className="profile-intro">
+                <p>I'm Uttam Rawat, a final-year Computer Science student at THDC-IHET, graduating in 2027.</p>
+                <p>I build AI-powered and full-stack applications, with a particular interest in RAG systems, LLM applications, and making AI more useful for real-world problems.</p>
+                <p>I've worked with both local and cloud-based LLMs, built retrieval pipelines, and developed applications that combine data processing, backend logic, and interactive interfaces.</p>
+                <p>I'm interested in understanding what happens behind an AI system's output — not just the answer, but the process that produces it.</p>
+              </div>
+              <div className="profile-interests">
+                <h3>AREAS OF INTEREST</h3>
+                <p>AI Engineering · RAG Systems · LLM Applications · Full-stack Development · Workflow Automation</p>
+              </div>
+            </div>
+            <div className="edu">
+              <article className="education-entry">
+                <h3><span>01</span> — B.Tech in Computer Science and Engineering</h3>
+                <p>THDC Institute of Hydropower Engineering and Technology<br />Tehri, Uttarakhand</p>
+                <p className="education-date">2023 – 2027</p>
+                <p className="education-score">CGPA: <strong>6.77 / 10</strong></p>
+              </article>
+              <article className="education-entry">
+                <h3><span>02</span> — Senior Secondary (CBSE)</h3>
+                <p>Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <p className="education-date">2022</p>
+                <p className="education-score">Percentage: <strong>90.2%</strong></p>
+              </article>
+              <article className="education-entry">
+                <h3><span>03</span> — Secondary (CBSE)</h3>
+                <p>Jawahar Navodaya Vidyalaya, Dehradun</p>
+                <p className="education-date">2020</p>
+                <p className="education-score">Percentage: <strong>94.0%</strong></p>
+              </article>
+            </div>
+          </section></div>
+        </div>
+
+        <section id="work" className="sec pin">
+          <div className="flex flex-wrap items-end justify-between gap-4"><h2>Selected work</h2>
+            <div className="hidden md:flex items-center gap-2 font-spec text-xs">{projects.map((p, i) => <button key={p.name} aria-label={`Show ${p.name}`} className={`h-3 w-3 border ${slide === i ? "border-cal bg-cal" : "border-mute"}`} onClick={() => jump.current(i)} />)}<span className="ml-4">0{slide + 1} / 04</span></div>
+          </div>
+          <div className="mt-6"><div className="track">
+            {projects.map((p, i) => <article key={p.name} className="card">
+              <button className={`frame group ${i % 2 ? "flip" : ""}`} onClick={() => setOpen(p)}>
+                <span className="view"><span className="art"><Art i={i} /></span>{["left-2 top-2 border-l border-t","right-2 top-2 border-r border-t","left-2 bottom-2 border-l border-b","right-2 bottom-2 border-r border-b"].map((k) => <i key={k} className={`absolute h-4 w-4 border-paper ${k}`} />)}</span>
+                <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">0{i + 1}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3><span className="mt-3 font-spec text-xs text-mute">{p.meta}</span><span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span><span className="mt-6 text-sm underline group-hover:text-cal">Open dossier</span></span>
+              </button>
+            </article>)}
+          </div></div>
+        </section>
+
+        <section id="toolkit" className="sec pin"><div className="iris">
+          <h2>Toolkit</h2>
+          <p className="mt-2 text-sm text-mute" aria-live="polite">{hit >= 0 ? `${skill} was used in ${projects[hit].name}. Click to open it.` : "Point at a skill to trace it to a project."}</p>
+          <div className="mt-5 grid gap-8 md:grid-cols-[3fr_1fr]">
+            <div>{toolkit.map(([layer, items]) => <div key={layer} className="layer grid border-t border-line py-2 md:grid-cols-[9rem_1fr]">
+              <h3 className="text-sm">{layer}</h3>
+              <div className="grid grid-cols-2 lg:grid-cols-4">{items.map((s) => <button key={s} className={`tile ${skill && skill !== s ? "opacity-25" : ""} ${skill === s ? "bg-slate text-cal" : ""}`}
+                onMouseEnter={() => setSkill(s)} onMouseLeave={() => setSkill("")} onFocus={() => setSkill(s)} onBlur={() => setSkill("")}
+                onClick={() => s in usedIn && setOpen(projects[usedIn[s]])}>{s}{s in usedIn && <i className="absolute right-1 top-1 h-1.5 w-1.5 bg-cal" />}</button>)}</div>
+            </div>)}</div>
+            <ul className="hidden md:block self-start">{projects.map((p, i) => <li key={p.name}><button onClick={() => setOpen(p)} className={`w-full border-b py-4 text-left transition-transform ${hit === i ? "border-cal text-cal -translate-x-4" : "border-line"} ${skill && hit !== i ? "opacity-25" : ""}`}>{p.name}</button></li>)}</ul>
+          </div>
+        </div></section>
+
+        <section id="experience" className="sec grid gap-12 md:grid-cols-[1fr_2fr]">
+          <div className="md:sticky md:top-28 self-start"><h2 className="!text-[clamp(2.2rem,3.4vw,4rem)]">Experience</h2>
+            <p className="mt-8 font-display text-[clamp(4rem,8vw,8rem)] leading-none">{experience[milestone][1]}</p><p className="mt-4 border-t border-line pt-3 font-spec text-xs">0{milestone + 1} / 08, {experience[milestone][0]}</p>
+          </div>
+          <div className="timeline relative pl-10">
+            <svg className="spine absolute left-0 top-0 h-full w-2" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden><path d="M1 0V100" stroke="#38e8ff" vectorEffect="non-scaling-stroke" /></svg>
+            {experience.map(([date, , title, text], i) => <article key={title} className={`mile relative min-h-[45vh] border-t border-line py-8 ${i % 2 ? "md:pl-[18%]" : ""}`}><i className={`absolute -left-10 top-0 h-px w-8 ${milestone === i ? "bg-cal" : "bg-mute"}`} /><p className="font-spec text-xs text-mute">0{i + 1}, {date}</p><h3 className="mt-4 text-[clamp(1.5rem,2.6vw,2.6rem)]">{title}</h3><p className="mt-4 max-w-[62ch] text-[15px]">{text}</p></article>)}
+          </div>
+        </section>
+
+        <section id="contact" className="sec relative flex min-h-screen items-center overflow-hidden">
+          <div className="dock w-full border-2 border-paper p-8 md:p-14">
+            <h2 className="!text-[clamp(3rem,7vw,6.5rem)]">Let's build something provable.</h2>
+            <p className="mt-6 break-all">{EMAIL}</p><CopyButton />
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a className="btn" href={`mailto:${EMAIL}`}>Send email</a>
+              {Object.entries(links).map(([k, v]) => v && <a key={k} className="btn capitalize" href={v} target="_blank" rel="noreferrer">{k}</a>)}
+              <button className="btn" onClick={() => go.current(0)}>Back to top</button>
+            </div>
+          </div>
+          <div aria-hidden className="bandA pointer-events-none absolute inset-x-0 top-0 h-1/2 border-b border-line bg-ink hidden md:motion-safe:block" />
+          <div aria-hidden className="bandB pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-line bg-ink hidden md:motion-safe:block" />
+        </section>
+      </main>
+
+      {gate !== "gone" && <div className="fixed inset-0 z-50">
+        <div className="blade top-0 border-b border-line" style={{ transform: gate === "parting" ? "translateX(-100%)" : "" }} />
+        <div className="blade bottom-0" style={{ transform: gate === "parting" ? "translateX(100%)" : "" }} />
+        {gate === "closed" && <div className="absolute inset-0 isolate flex flex-col items-center justify-center gap-6"><Contours />
+          <p className="font-display text-3xl">Uttam Rawat</p>
+          <button autoFocus className="btn font-display text-xl" onClick={() => enter(true)}>TURN ON MUSIC</button>
+          <button className="underline text-mute text-sm" onClick={() => enter(false)}>Enter silently</button>
+          <p className="font-spec text-xs text-mute">F for fullscreen</p>
+        </div>}
+      </div>}
+      {open && <Dossier p={open} close={close} />}
+    </>
+  );
+}
+
+function CopyButton() {
+  const [msg, setMsg] = useState("Copy email");
+  return <button className="btn mt-3" onClick={() => navigator.clipboard.writeText(EMAIL).then(() => setMsg("Email copied"), () => setMsg("Copy failed, select it above"))}>{msg}</button>;
+}

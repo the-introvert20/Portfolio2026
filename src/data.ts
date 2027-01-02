@@ -91,4 +91,4 @@ export const experience: Experience[] = [
  },
 ];
 // Paste real URLs here; empty links stay hidden.
-export const links = { github: "", linkedin: "", resume: "" };
+export const links = { github: "", linkedin: "https://www.linkedin.com/in/uttam-rawat-2137bb340/", resume: "/resume.pdf" };

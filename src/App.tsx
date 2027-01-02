@@ -3,13 +3,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { chapters, projects, toolkit, experience, links, type Project } from "./data";
+import { chapters, projects, toolkit, experience, type Project } from "./data";
 import { preloadSfx, playHandoff, setSfxMuted } from "./utils/sfxAudio";
 import { playIntro, setIntroMuted, energy } from "./utils/ambientAudio";
 gsap.registerPlugin(ScrollTrigger);
 import { Contours } from "./art";
 import { ProjectArt } from "./ProjectArt";
 import { Dossier } from "./Dossier";
+import { Contact } from "./Contact";
+import { IntroGate } from "./IntroGate";
 const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const EMAIL = "uttamrawat2102004@gmail.com";
 
@@ -293,38 +295,19 @@ export default function App() {
         </section>
 
         <section id="contact" className="sec relative flex min-h-screen items-center overflow-hidden">
-          <div className="dock w-full border-2 border-paper p-8 md:p-14">
-            <h2 className="!text-[clamp(3rem,7vw,6.5rem)]">Let's build something provable.</h2>
-            <p className="mt-6 break-all">{EMAIL}</p><CopyButton />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a className="btn" href={`mailto:${EMAIL}`}>Send email</a>
-              {Object.entries(links).map(([k, v]) => v && <a key={k} className="btn capitalize" href={v} target="_blank" rel="noreferrer">{k}</a>)}
-              <button className="btn" onClick={() => go.current(0)}>Back to top</button>
-            </div>
-          </div>
+          <Contact email={EMAIL} backToTop={() => go.current(0)} />
           <div aria-hidden className="bandA pointer-events-none absolute inset-x-0 top-0 h-1/2 border-b border-line bg-ink hidden md:motion-safe:block" />
           <div aria-hidden className="bandB pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-line bg-ink hidden md:motion-safe:block" />
         </section>
       </main>
 
       {gate !== "gone" && <div className="fixed inset-0 z-50">
-        <div className="blade top-0" style={{ transform: gate === "parting" ? "translateX(-100%)" : "" }} />
-        <div className="blade bottom-0" style={{ transform: gate === "parting" ? "translateX(100%)" : "" }} />
-        {gate === "closed" && <div className="intro-screen"><Contours />
-          <p className="intro-name">Uttam Rawat</p>
-          <div className="intro-controls">
-            <button autoFocus className="intro-music" onClick={() => enter(true)}>TURN ON MUSIC</button>
-            <button className="intro-silent" onClick={() => enter(false)}>Enter silently</button>
-            <p className="intro-hint">F for fullscreen</p>
-          </div>
-        </div>}
+        <div className="blade top-0" style={{ transform: gate === "parting" ? "translateX(-100%)" : "", background: gate === "closed" ? "transparent" : undefined }} />
+        <div className="blade bottom-0" style={{ transform: gate === "parting" ? "translateX(100%)" : "", background: gate === "closed" ? "transparent" : undefined }} />
+        {gate === "closed" && <IntroGate sound={sound} toggleSound={toggle} enter={() => enter(sound)} />}
       </div>}
       {activeProject && <Dossier p={activeProject} close={close} onCloseStart={startDossierClose} />}
     </>
   );
 }
 
-function CopyButton() {
-  const [msg, setMsg] = useState("Copy email");
-  return <button className="btn mt-3" onClick={() => navigator.clipboard.writeText(EMAIL).then(() => setMsg("Email copied"), () => setMsg("Copy failed, select it above"))}>{msg}</button>;
-}

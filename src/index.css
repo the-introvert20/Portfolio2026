@@ -197,3 +197,6 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 #toolkit .layer:nth-child(5) .tile:nth-child(4){--skill-logo:url('/skill-logos/vitest.svg')}
 #toolkit .layer:nth-child(5) .tile:nth-child(5){--skill-logo:url('/skill-logos/pega.svg')}
 #toolkit .layer:nth-child(5) .tile:nth-child(6){--skill-logo:url('/skill-logos/ibm.svg')}
+
+.dossier-panel{scrollbar-width:none;-ms-overflow-style:none}
+.dossier-panel::-webkit-scrollbar{display:none}

@@ -12,7 +12,7 @@ export const projects: Project[] = [
     "Uncertainty scoring (HIGH/MEDIUM/LOW confidence bands) and bounded greedy knapsack optimizer",
     "Daily carbon diary with rolling z-score anomaly detection and dual-mode coach (local + Groq)"
    ],
-   flow: ["Activities & Factors","Engines (Calc/Optimizer/Anomaly)","Dashboard & Diary"], githubUrl: "https://github.com/the-introvert20/offset.io", liveUrl: "https://offset-io-run.vercel.app/dashboard" },
+   flow: ["Activities & Factors","Engines (Calc/Optimizer/Anomaly)","Dashboard & Diary"], githubUrl: "https://github.com/the-introvert20/offset.io", liveUrl: "https://offset-io-run.vercel.app/" },
  { name: "HydroSathi", meta: "Multilingual AI chatbot",
    text: "Multilingual AI chatbot for INGRES groundwater datasets across 34 Indian states/UTs (2022–25).",
    stack: ["Streamlit","Groq (openai/gpt-oss-120b / 20b)","Ollama fallback","Plotly","gTTS"],

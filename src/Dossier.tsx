@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { projects, type Project } from "./data";
 import { ProjectArt } from "./ProjectArt";
@@ -12,7 +13,8 @@ function LinkSlot({ label, url }: { label: string; url?: string }) {
     : <span className={`${style} text-mute opacity-50`} aria-disabled="true" title="Link unavailable">{label}</span>;
 }
 
-export function Dossier({ p, close }: { p: Project; close: () => void }) {
+export function Dossier({ p, close, onCloseStart }: { p: Project; close: () => void; onCloseStart: () => void }) {
+  const [offsetPreview, setOffsetPreview] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const animation = useRef<gsap.core.Timeline | null>(null);
@@ -22,6 +24,7 @@ export function Dossier({ p, close }: { p: Project; close: () => void }) {
   const requestClose = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
+    onCloseStart();
     animation.current?.kill();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       close();
@@ -30,7 +33,7 @@ export function Dossier({ p, close }: { p: Project; close: () => void }) {
     animation.current = gsap.timeline({ onComplete: close })
       .to(panel.current, { opacity: 0, y: 28, scale: 0.985, duration: 0.24, ease: "power2.in" }, 0)
       .to(backdrop.current, { opacity: 0, duration: 0.24, ease: "power2.in" }, 0);
-  }, [close]);
+  }, [close, onCloseStart]);
 
   useLayoutEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,11 +68,11 @@ export function Dossier({ p, close }: { p: Project; close: () => void }) {
     return () => { removeEventListener("keydown", key); previous?.focus(); };
   }, [requestClose]);
 
-  return <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-8" data-lenis-prevent
+  return createPortal(<div className="fixed inset-0 flex items-center justify-center p-3 md:p-8" style={{ zIndex: 99999 }} data-lenis-prevent
     onMouseDown={e => e.target === e.currentTarget && requestClose()}>
     <div ref={backdrop} aria-hidden className="pointer-events-none absolute inset-0 bg-black opacity-0" style={{ backdropFilter: "blur(10px)" }} />
     <div ref={panel} role="dialog" aria-modal="true" aria-label={p.name}
-      className="relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto border border-line bg-slate/95 shadow-2xl backdrop-blur-xl">
+      className="dossier-panel relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto border border-line bg-slate/95 shadow-2xl backdrop-blur-xl">
       <header data-dossier-part className="flex flex-wrap items-center gap-3 border-b border-line p-4 md:p-6">
         <span className="font-spec text-xs text-cal">{count(index + 1)} / {count(projects.length)}</span>
         <h2 className="flex-1 !text-[clamp(1.4rem,3vw,2.4rem)]">{p.name}</h2>
@@ -81,8 +84,16 @@ export function Dossier({ p, close }: { p: Project; close: () => void }) {
         <div className="grid md:grid-cols-[1fr_1fr]">
           <div data-dossier-part className="flex min-w-0 flex-col border-b border-line bg-ink/60 md:border-r md:border-b-0">
             <div className="flex min-h-56 flex-1 items-center justify-center p-4">
-              <div className="aspect-[4/3] w-full"><ProjectArt index={index} /></div>
+              <div className="aspect-[4/3] w-full">{p.name === "offset.io"
+                ? <img className="h-full w-full object-contain" src={offsetPreview === 0 ? "/project-previews/offset-io-overview.png" : "/project-previews/offset-io.png"}
+                    alt={offsetPreview === 0 ? "offset.io carbon footprint overview" : "offset.io reduction opportunity"} />
+                : <ProjectArt index={index} />}</div>
             </div>
+            {p.name === "offset.io" && <div className="flex flex-wrap gap-2 px-4 pb-4" aria-label="Preview images">
+              {["Overview", "Reduction opportunity"].map((label, i) => <button key={label} type="button" aria-pressed={offsetPreview === i}
+                className={`border px-2 py-1 font-spec text-xs ${offsetPreview === i ? "border-cal text-cal" : "border-line text-mute"}`}
+                onClick={() => setOffsetPreview(i)}>{label}</button>)}
+            </div>}
             <div className="flex flex-wrap items-center gap-2 border-t border-line p-4 font-spec text-xs text-mute" aria-label="Project pipeline">
               {p.flow.map((s, i) => <span key={s} className="flex items-center gap-2">{i > 0 && <span className="text-cal">→</span>}{s}</span>)}
             </div>
@@ -94,5 +105,5 @@ export function Dossier({ p, close }: { p: Project; close: () => void }) {
           </div>
         </div>}
     </div>
-  </div>;
+  </div>, document.body);
 }

@@ -51,13 +51,16 @@ export default function App() {
   const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
   const [sound, setSound] = useState(false);
   const [chapter, setChapter] = useState(0);
-  const [open, setOpen] = useState<Project | null>(null);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [isDossierClosing, setIsDossierClosing] = useState(false);
+  const isDossierActive = Boolean(activeProject || isDossierClosing);
   const [milestone, setMilestone] = useState(0);
   const [slide, setSlide] = useState(0);
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLSpanElement>(null);
   const lenis = useRef<Lenis>(), go = useRef((_: number) => {}), jump = useRef((_: number) => {});
   const velocity = useRef(() => lenis.current?.velocity ?? 0).current;
-  const close = useRef(() => setOpen(null)).current;
+  const close = useRef(() => { setActiveProject(null); setIsDossierClosing(false); }).current;
+  const startDossierClose = useRef(() => setIsDossierClosing(true)).current;
 
   const enter = (music: boolean) => {
     preloadSfx(); setSound(music); setSfxMuted(!music);
@@ -72,10 +75,10 @@ export default function App() {
   const toggle = () => { const on = !sound; setSound(on); setSfxMuted(!on); setIntroMuted(!on); if (on) { preloadSfx(); playIntro(); } };
 
   useEffect(() => {
-    const locked = gate === "closed" || !!open;
+    const locked = gate === "closed" || isDossierActive;
     document.documentElement.style.overflow = locked ? "hidden" : "";
     locked ? lenis.current?.stop() : lenis.current?.start();
-  }, [gate, open]);
+  }, [gate, isDossierActive]);
   useEffect(() => {
     ScrollTrigger.refresh();
   }, [projects]);
@@ -184,7 +187,8 @@ export default function App() {
   return (
     <>
       <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur"
-        style={{ opacity: open ? 0 : 1, visibility: open ? "hidden" : "visible", pointerEvents: open ? "none" : "auto", transition: "opacity 180ms ease" }}>
+        data-dossier-open={isDossierActive ? "true" : undefined}
+        style={{ opacity: isDossierActive ? 0 : 1, visibility: isDossierActive ? "hidden" : "visible", pointerEvents: isDossierActive ? "none" : "auto", transition: isDossierActive ? "none" : "opacity 180ms ease" }}>
         <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
         <div className="flex gap-4">{chapters.slice(1).map(([id, n], i) => <button key={id} className={chapter === i + 1 ? "text-cal" : ""} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
         <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
@@ -250,7 +254,7 @@ export default function App() {
           </div>
           <div className="mt-6"><div className="track">
             {projects.map((p, i) => <article key={p.name} className="card">
-              <button className={`frame group ${i % 2 ? "flip" : ""}`} onClick={() => setOpen(p)}>
+              <button className={`frame group ${i % 2 ? "flip" : ""}`} onClick={() => setActiveProject(p)}>
                 <span className="view"><span className="art"><ProjectArt index={i} /></span>{["left-2 top-2 border-l border-t","right-2 top-2 border-r border-t","left-2 bottom-2 border-l border-b","right-2 bottom-2 border-r border-b"].map((k) => <i key={k} className={`absolute h-4 w-4 border-paper ${k}`} />)}</span>
                 <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3>{p.meta && <span className="mt-3 font-spec text-xs text-mute">{p.meta}</span>}{p.text && <span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span>}<span className="mt-6 text-sm underline group-hover:text-cal">Open dossier</span></span>
               </button>
@@ -315,7 +319,7 @@ export default function App() {
           </div>
         </div>}
       </div>}
-      {open && <Dossier p={open} close={close} />}
+      {activeProject && <Dossier p={activeProject} close={close} onCloseStart={startDossierClose} />}
     </>
   );
 }

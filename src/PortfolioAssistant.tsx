@@ -50,6 +50,8 @@ export function PortfolioAssistant({ hidden }: { hidden: boolean }) {
     if (!content || request.current || hidden) return;
     const next: Message[] = [...messages, { role: "user", content }].slice(-19) as Message[];
     const controller = new AbortController();
+    let timedOut = false;
+    const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
     request.current = controller;
     setMessages(next); setInput(""); setError(""); setLoading(true);
     try {
@@ -61,13 +63,15 @@ export function PortfolioAssistant({ hidden }: { hidden: boolean }) {
         const detail = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(detail?.error || `Assistant request failed (HTTP ${response.status}). Please try again.`);
       }
-      const data = await response.json() as { message?: string };
-      if (!data.message) throw new Error("The assistant returned an empty response.");
-      if (!controller.signal.aborted) setMessages([...next, { role: "assistant", content: data.message }]);
+      const data = await response.json() as { reply?: string };
+      if (!data.reply) throw new Error("The assistant returned an empty response.");
+      if (!controller.signal.aborted) setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error && err.message !== "Failed to fetch"
+      if (timedOut) setError("The assistant timed out. Please try again.");
+      else if (!controller.signal.aborted) setError(err instanceof Error && err.message !== "Failed to fetch"
         ? err.message : "Couldn't connect to the assistant. Please try again.");
     } finally {
+      window.clearTimeout(timeout);
       if (request.current === controller) { request.current = null; setLoading(false); }
     }
   };

@@ -9,14 +9,12 @@ Contact: uttamrawat2102004@gmail.com. GitHub https://github.com/the-introvert20 
 
 export default async function handler(req: Request): Promise<Response> {
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-  if (req.method === "GET" && new URL(req.url).searchParams.get("health") === "1") {
-    return Response.json({ ok: true, hasKey: Boolean(process.env.GROQ_API_KEY), model }, { status: 200 });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { Allow: "POST, OPTIONS" } });
   if (req.method !== "POST") {
-    return Response.json({ error: "Use POST to send a message." }, { status: 405, headers: { Allow: "GET, POST" } });
+    return Response.json({ error: "Use POST to send a message." }, { status: 405, headers: { Allow: "POST, OPTIONS" } });
   }
   const key = process.env.GROQ_API_KEY;
-  if (!key) return Response.json({ error: "The assistant is not configured yet (GROQ_API_KEY is missing)." }, { status: 500 });
+  if (!key) return Response.json({ error: "GROQ_API_KEY is missing on server" }, { status: 500 });
   let body: unknown;
   try { body = await req.json(); } catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
   const input = (body as { messages?: unknown } | null)?.messages;
@@ -32,6 +30,8 @@ export default async function handler(req: Request): Promise<Response> {
     messages.push({ role: item.role, content: item.content });
   }
   if (messages[messages.length - 1].role !== "user") return Response.json({ error: "Please send a message." }, { status: 400 });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -41,7 +41,7 @@ export default async function handler(req: Request): Promise<Response> {
         messages: [{ role: "system", content: systemPrompt }, ...messages],
         max_completion_tokens: 500,
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: controller.signal,
     });
     if (response.status === 429) return Response.json({ error: "The assistant is busy. Please try again shortly." }, { status: 429 });
     if (response.status === 401 || response.status === 403) return Response.json({ error: "Groq rejected the configured API key. Please check the deployment configuration." }, { status: 401 });
@@ -49,8 +49,10 @@ export default async function handler(req: Request): Promise<Response> {
     const data = await response.json() as { choices?: { message?: { content?: string } }[] };
     const message = data.choices?.[0]?.message?.content?.trim();
     if (!message) return Response.json({ error: "The assistant returned an empty response." }, { status: 502 });
-    return Response.json({ message }, { status: 200 });
+    return Response.json({ reply: message }, { status: 200 });
   } catch {
-    return Response.json({ error: "The assistant is temporarily unavailable." }, { status: 502 });
+    return Response.json({ error: controller.signal.aborted ? "Groq request timed out. Please try again." : "The assistant is temporarily unavailable." }, { status: controller.signal.aborted ? 504 : 502 });
+  } finally {
+    clearTimeout(timeout);
   }
 }

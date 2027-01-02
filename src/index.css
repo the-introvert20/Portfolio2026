@@ -200,3 +200,20 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 
 .dossier-panel{scrollbar-width:none;-ms-overflow-style:none}
 .dossier-panel::-webkit-scrollbar{display:none}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 232, 255, 0.42) #0a0e16;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { width: 7px; height: 7px; }
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track { background: #0a0e16; }
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: rgba(56, 232, 255, 0.38);
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 232, 255, 0.15);
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover { background: rgba(56, 232, 255, 0.72); }

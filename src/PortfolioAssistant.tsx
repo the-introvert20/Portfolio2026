@@ -76,10 +76,10 @@ export function PortfolioAssistant({ hidden }: { hidden: boolean }) {
     opacity: hidden ? 0 : 1, visibility: hidden ? "hidden" : "visible", pointerEvents: hidden ? "none" : "auto",
   }}>
     {!hidden && <>
-      {open && <section className="assistant-drawer" aria-label="Ask AI about Uttam">
+      {open && <section className="assistant-drawer" aria-label="Ask AI about Uttam" onWheel={e => e.stopPropagation()} onTouchMove={e => e.stopPropagation()}>
         <header><div><strong>// ASK UTTAM AI</strong><small>Portfolio assistant</small></div>
           <button type="button" onClick={() => { setOpen(false); trigger.current?.focus(); }} aria-label="Close chat">×</button></header>
-        <div ref={log} className="assistant-log" role="log" aria-live="polite">
+        <div ref={log} className="assistant-log chat-scroll-hidden" role="log" aria-live="polite">
           {!messages.length && <p className="assistant-welcome">Ask me about Uttam’s projects, experience or contact details.</p>}
           {messages.map((m, i) => <p key={i} className={`assistant-message ${m.role}`}>{m.content}</p>)}
           {loading && <p className="assistant-thinking">Thinking<span>…</span></p>}

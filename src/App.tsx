@@ -13,6 +13,7 @@ import { Dossier } from "./Dossier";
 import { Contact } from "./Contact";
 import { IntroGate } from "./IntroGate";
 import "./navbar.css";
+import "./mobile-portrait.css";
 const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const EMAIL = "uttamrawat2102004@gmail.com";
 
@@ -55,6 +56,8 @@ export default function App() {
   const [sound, setSound] = useState(false);
   const [chapter, setChapter] = useState(0);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isDossierClosing, setIsDossierClosing] = useState(false);
@@ -98,6 +101,22 @@ export default function App() {
     scroll();
     return () => { window.removeEventListener("scroll", scroll); cancelAnimationFrame(frame); };
   }, []);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const outside = (e: PointerEvent) => { if (e.target instanceof Node && !navRef.current?.contains(e.target)) setMobileMenu(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenu(false); };
+    const portrait = matchMedia("(max-width: 767px) and (orientation: portrait) and (pointer: coarse)");
+    const resize = () => { if (!portrait.matches) setMobileMenu(false); };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", key);
+    portrait.addEventListener("change", resize);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", key);
+      portrait.removeEventListener("change", resize);
+    };
+  }, [mobileMenu]);
+  useEffect(() => { if (isDossierActive || gate !== "gone") setMobileMenu(false); }, [isDossierActive, gate]);
   const toggleFullscreen = useCallback(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -213,13 +232,22 @@ export default function App() {
 
   return (
     <>
-      <nav className="portfolio-nav fixed inset-x-3 top-3 z-40 items-center px-4 py-2 text-sm"
+      <nav ref={navRef} className="portfolio-nav fixed inset-x-3 top-3 z-40 items-center px-4 py-2 text-sm"
         data-scrolled={navScrolled ? "true" : "false"}
         data-dossier-open={isDossierActive ? "true" : undefined}
         style={{ opacity: isDossierActive || gate !== "gone" ? 0 : 1, visibility: isDossierActive || gate !== "gone" ? "hidden" : "visible", pointerEvents: isDossierActive || gate !== "gone" ? "none" : "auto" }}>
         <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
         <div className="nav-links">{chapters.slice(1).map(([id, n], i) => <button key={id} className="nav-link" data-active={chapter === i + 1 ? "true" : "false"} aria-current={chapter === i + 1 ? "location" : undefined} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
-        <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
+        <div className="nav-controls">
+          <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
+          <button type="button" className="mobile-menu-toggle" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu} aria-controls="mobile-nav-menu" onClick={() => setMobileMenu(v => !v)}>
+            <span /><span /><span />
+          </button>
+        </div>
+        {mobileMenu && <div id="mobile-nav-menu" className="mobile-nav-menu">
+          {chapters.slice(1).map(([id, n], i) => <button key={id} data-active={chapter === i + 1 ? "true" : "false"}
+            aria-current={chapter === i + 1 ? "location" : undefined} onClick={() => { setMobileMenu(false); go.current(i + 1); }}>{n}</button>)}
+        </div>}
       </nav>
       <div className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 md:block font-spec text-[10px]">
         {chapters.map(([id, n], i) => <button key={id} aria-label={n} className={`block w-8 border-t py-3 text-right ${chapter === i ? "text-cal border-cal" : "text-mute border-line"}`} onClick={() => go.current(i)}>0{i}</button>)}

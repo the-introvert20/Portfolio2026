@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { chapters, projects, toolkit, experience, type Project } from "./data";
 import { preloadSfx, playHandoff, setSfxMuted } from "./utils/sfxAudio";
-import { playIntro, setIntroMuted, energy } from "./utils/ambientAudio";
+import { playIntro, setIntroMuted, energy, disposeAmbientAudio } from "./utils/ambientAudio";
 gsap.registerPlugin(ScrollTrigger);
 import { Contours } from "./art";
 import { ProjectArt } from "./ProjectArt";
@@ -54,6 +54,7 @@ function Scope({ velocity }: { velocity: () => number }) {
 }
 
 export default function App() {
+  useEffect(() => () => disposeAmbientAudio(), []);
   const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
   const [sound, setSound] = useState(false);
   const [chapter, setChapter] = useState(0);

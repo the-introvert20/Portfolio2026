@@ -12,6 +12,7 @@ import { ProjectArt } from "./ProjectArt";
 import { Dossier } from "./Dossier";
 import { Contact } from "./Contact";
 import { IntroGate } from "./IntroGate";
+import { PortfolioAssistant } from "./PortfolioAssistant";
 import "./navbar.css";
 import "./mobile-portrait.css";
 const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
@@ -361,6 +362,7 @@ export default function App() {
         {gate === "closed" && <IntroGate sound={sound} toggleSound={toggle} enter={() => enter(sound)} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />}
       </div>}
       {activeProject && <Dossier p={activeProject} close={close} onCloseStart={startDossierClose} />}
+      <PortfolioAssistant hidden={gate !== "gone" || isDossierActive} />
     </>
   );
 }

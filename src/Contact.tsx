@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { links } from "./data";
+import { GlassButton, glassButtonClass } from "./components/GlassButton";
 import "./contact.css";
 
 type IconName = "copy" | "github" | "linkedin" | "x" | "file" | "arrow" | "download";
@@ -44,9 +45,9 @@ export function Contact({ email, backToTop }: { email: string; backToTop: () => 
           <div><a href={`mailto:${email}`}>{email}</a><button type="button" onClick={copy} aria-label="Copy email"><Icon name="copy" /></button></div>
         </div>
         <div className="contact-actions">
-          <a className="primary" href={`mailto:${email}`}>Send Email ↗</a>
-          <button type="button" onClick={copy}>{copyState || "Copy Email"} <Icon name="copy" /></button>
-          <button type="button" onClick={backToTop}>Back to Top ↑</button>
+          <a className={glassButtonClass("primary", "contact-email-cta")} href={`mailto:${email}`}>Send Email ↗</a>
+          <GlassButton variant="secondary" onClick={copy}>{copyState || "Copy Email"} <Icon name="copy" /></GlassButton>
+          <GlassButton variant="secondary" onClick={backToTop}>Back to Top ↑</GlassButton>
         </div>
         <span className="sr-only" role="status">{copyState}</span>
       </div>
@@ -57,8 +58,8 @@ export function Contact({ email, backToTop }: { email: string; backToTop: () => 
           <dl><div><dt>LOCATION</dt><dd>India · UTC+5:30</dd></div><div><dt>ROLE</dt><dd>AI Engineer / Developer</dd></div></dl>
           <div className="contact-links">{rows.map(row => {
             const content = <><Icon name={row.icon} /><span><strong>{row.title}</strong><small>{row.subtitle}</small></span><Icon name={row.icon === "file" ? "download" : "arrow"} /></>;
-            return row.url ? <a key={row.title} href={row.url} {...(row.icon === "file" && row.url.startsWith("/") ? { download: "Uttam-Rawat-Resume.pdf" } : { target: "_blank", rel: "noopener noreferrer" })}>{content}</a>
-              : <div key={row.title} aria-disabled="true" className="unavailable">{content}</div>;
+            return row.url ? <a key={row.title} className={glassButtonClass("secondary", "contact-link-glass")} href={row.url} {...(row.icon === "file" && row.url.startsWith("/") ? { download: "Uttam-Rawat-Resume.pdf" } : { target: "_blank", rel: "noopener noreferrer" })}>{content}</a>
+              : <div key={row.title} aria-disabled="true" className={glassButtonClass("secondary", "contact-link-glass unavailable")}>{content}</div>;
           })}</div>
           <svg className="contact-wave" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden>
             {Array.from({ length: 31 }, (_, i) => <path key={i} d={`M${i * 10} 0v34`} />)}

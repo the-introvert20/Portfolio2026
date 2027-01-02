@@ -1,0 +1,33 @@
+.glass-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: .5rem;
+  background: rgba(10, 14, 22, .6);
+  color: inherit;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  cursor: pointer;
+}
+.glass-button--primary {
+  background: rgba(56, 232, 255, .12);
+  border-color: rgba(56, 232, 255, .4);
+}
+.glass-button--utility { background: rgba(10, 14, 22, .42); }
+.profile-contact-button { height: 2.25rem; padding: 0 .875rem; flex: none; font-size: 13px; font-weight: 600; }
+.glass-button:hover, .glass-button:focus-visible, .frame:hover .glass-button, .frame:focus-visible .glass-button {
+  border-color: rgba(56, 232, 255, .7);
+  box-shadow: inset 0 1px 0 rgba(56, 232, 255, .22), 0 5px 14px rgba(0, 0, 0, .3), 0 0 12px rgba(56, 232, 255, .12);
+  transform: translateY(-2px);
+}
+.glass-button:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }
+.glass-button:active { transform: translateY(0) scale(.98); }
+.glass-button:disabled, .glass-button[aria-disabled="true"] { cursor: default; opacity: .5; }
+.glass-button:disabled:hover, .glass-button[aria-disabled="true"]:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .glass-button { transition: none; }
+  .glass-button:hover, .glass-button:focus-visible, .glass-button:active, .frame:hover .glass-button, .frame:focus-visible .glass-button { transform: none; }
+}

@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import "./portfolio-assistant.css";
+import { GlassButton } from "./components/GlassButton";
 
 const ParticleMorphOrb = lazy(() => import("./components/ui/ParticleMorphOrb"));
 const prompts = [
@@ -82,17 +83,17 @@ export function PortfolioAssistant({ hidden }: { hidden: boolean }) {
     {!hidden && <>
       {open && <section className="assistant-drawer" aria-label="Ask AI about Uttam" onWheel={e => e.stopPropagation()} onTouchMove={e => e.stopPropagation()}>
         <header><div><strong>// ASK UTTAM AI</strong><small>Portfolio assistant</small></div>
-          <button type="button" onClick={() => { setOpen(false); trigger.current?.focus(); }} aria-label="Close chat">×</button></header>
+          <GlassButton variant="utility" onClick={() => { setOpen(false); trigger.current?.focus(); }} aria-label="Close chat">×</GlassButton></header>
         <div ref={log} className="assistant-log chat-scroll-hidden" role="log" aria-live="polite">
           {!messages.length && <p className="assistant-welcome">Ask me about Uttam’s projects, experience or contact details.</p>}
           {messages.map((m, i) => <p key={i} className={`assistant-message ${m.role}`}>{m.content}</p>)}
           {loading && <p className="assistant-thinking">Thinking<span>…</span></p>}
           {error && <p className="assistant-error" role="alert">{error}</p>}
         </div>
-        <div className="assistant-chips">{prompts.map(p => <button type="button" key={p} disabled={loading} onClick={() => void send(p)}>{p}</button>)}</div>
+        <div className="assistant-chips">{prompts.map(p => <GlassButton variant="utility" key={p} disabled={loading} onClick={() => void send(p)}>{p}</GlassButton>)}</div>
         <form onSubmit={submit}><input ref={field} value={input} onChange={e => setInput(e.target.value)} maxLength={3000}
           placeholder="Ask a question…" aria-label="Message the portfolio assistant" />
-          <button type="submit" disabled={loading || !input.trim()}>Send</button></form>
+          <GlassButton variant="primary" type="submit" disabled={loading || !input.trim()}>Send</GlassButton></form>
       </section>}
       <button ref={trigger} type="button" className={`assistant-trigger ${loading ? "thinking" : ""}`}
         aria-label="Ask AI about Uttam" title="Ask AI about Uttam" aria-expanded={open} onClick={() => setOpen(v => !v)}>

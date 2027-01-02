@@ -3,13 +3,14 @@ import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { projects, type Project } from "./data";
 import { ProjectArt } from "./ProjectArt";
+import "./dossier-header.css";
 
 const count = (n: number) => String(n).padStart(2, "0");
 
 function LinkSlot({ label, url }: { label: string; url?: string }) {
-  const style = "border border-line px-3 py-2 font-spec text-xs";
+  const style = glassButtonClass(label === "Live" ? "primary" : "secondary", "dossier-header-action");
   return url
-    ? <a className={`${style} hover:border-cal hover:text-cal`} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+    ? <a className={style} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
     : <span className={`${style} text-mute opacity-50`} aria-disabled="true" title="Link unavailable">{label}</span>;
 }
 
@@ -73,12 +74,16 @@ export function Dossier({ p, close, onCloseStart }: { p: Project; close: () => v
     <div ref={backdrop} aria-hidden className="pointer-events-none absolute inset-0 bg-black opacity-0" style={{ backdropFilter: "blur(10px)" }} />
     <div ref={panel} role="dialog" aria-modal="true" aria-label={p.name}
       className="dossier-panel relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto border border-line bg-slate/95 shadow-2xl backdrop-blur-xl">
-      <header data-dossier-part className="flex flex-wrap items-center gap-3 border-b border-line p-4 md:p-6">
-        <span className="font-spec text-xs text-cal">{count(index + 1)} / {count(projects.length)}</span>
-        <h2 className="flex-1 !text-[clamp(1.4rem,3vw,2.4rem)]">{p.name}</h2>
-        {!p.comingSoon && <span className="border border-line px-2 py-1 font-spec text-xs text-mute">Showcase</span>}
-        <div className="flex gap-2"><LinkSlot label="GitHub" url={p.githubUrl} /><LinkSlot label="Live" url={p.liveUrl} /></div>
-        <button ref={btn} className="btn" onClick={requestClose} aria-label="Close dossier">Close (Esc)</button>
+      <header data-dossier-part className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4 md:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="shrink-0 font-spec text-xs text-cal">{count(index + 1)} / {count(projects.length)}</span>
+          <h2 className="!text-[clamp(1.4rem,3vw,2.4rem)]">{p.name}</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!p.comingSoon && <span className="mr-2 rounded-full border border-line px-2 py-1 font-spec text-xs text-mute">Showcase</span>}
+          <LinkSlot label="GitHub" url={p.githubUrl} /><LinkSlot label="Live" url={p.liveUrl} />
+          <GlassButton ref={btn} variant="utility" className="dossier-header-action" onClick={requestClose} aria-label="Close dossier">Close <kbd className="text-mute">[ESC]</kbd></GlassButton>
+        </div>
       </header>
       {p.comingSoon ? <div className="p-10 text-center font-display text-3xl">Coming Soon</div> :
         <div className="grid md:grid-cols-[1fr_1fr]">
@@ -90,9 +95,9 @@ export function Dossier({ p, close, onCloseStart }: { p: Project; close: () => v
                 : <ProjectArt index={index} />}</div>
             </div>
             {p.name === "offset.io" && <div className="flex flex-wrap gap-2 px-4 pb-4" aria-label="Preview images">
-              {["Overview", "Reduction opportunity"].map((label, i) => <button key={label} type="button" aria-pressed={offsetPreview === i}
+              {["Overview", "Reduction opportunity"].map((label, i) => <GlassButton key={label} variant={offsetPreview === i ? "primary" : "utility"} aria-pressed={offsetPreview === i}
                 className={`border px-2 py-1 font-spec text-xs ${offsetPreview === i ? "border-cal text-cal" : "border-line text-mute"}`}
-                onClick={() => setOffsetPreview(i)}>{label}</button>)}
+                onClick={() => setOffsetPreview(i)}>{label}</GlassButton>)}
             </div>}
             <div className="flex flex-wrap items-center gap-2 border-t border-line p-4 font-spec text-xs text-mute" aria-label="Project pipeline">
               {p.flow.map((s, i) => <span key={s} className="flex items-center gap-2">{i > 0 && <span className="text-cal">→</span>}{s}</span>)}
@@ -107,3 +112,4 @@ export function Dossier({ p, close, onCloseStart }: { p: Project; close: () => v
     </div>
   </div>, document.body);
 }
+import { GlassButton, glassButtonClass } from "./components/GlassButton";

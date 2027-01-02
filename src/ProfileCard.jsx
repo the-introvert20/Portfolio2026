@@ -1,4 +1,5 @@
 import DitherVeil from "./DitherVeil";
+import { GlassButton } from "./components/GlassButton";
 'use client';
 
 import { memo, useEffect, useRef, useState } from 'react';
@@ -472,15 +473,15 @@ const ProfileCard = ({
               {status && <span className={STATUS}>{status}</span>}
             </div>
             {contactText && (
-              <button
-                type="button"
-                className={CONTACT}
+              <GlassButton
+                  variant="primary"
+                  className="profile-contact-button"
                 onClick={onContactClick}
                 aria-label={name ? `${contactText} ${name}` : contactText}
               >
                 <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} />
                 {contactText}
-              </button>
+                </GlassButton>
             )}
           </div>
         )}

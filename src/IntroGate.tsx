@@ -66,11 +66,11 @@ export function IntroGate({ sound, toggleSound, enter, fullscreen, toggleFullscr
           <h1 className="gate-name"><span>UTTAM</span><span>RAWAT</span></h1>
           <p className="gate-subtitle">B.TECH CSE · AI &amp; FULL-STACK</p>
           <div className="gate-actions">
-            <button autoFocus type="button" className="gate-music" onClick={toggleSound} aria-pressed={sound}>{sound ? "MUSIC ON" : "TURN ON MUSIC"}</button>
-            <button type="button" className="gate-enter" onClick={enter}>ENTER PORTFOLIO ↗</button>
-            <button type="button" className="gate-fullscreen" onClick={toggleFullscreen} aria-pressed={fullscreen}>
+            <GlassButton autoFocus variant="primary" className="gate-music" onClick={toggleSound} aria-pressed={sound}>{sound ? "MUSIC ON" : "TURN ON MUSIC"}</GlassButton>
+            <GlassButton variant="secondary" className="gate-enter" onClick={enter}>ENTER PORTFOLIO ↗</GlassButton>
+            <GlassButton variant="utility" className="gate-fullscreen" onClick={toggleFullscreen} aria-pressed={fullscreen}>
               {fullscreen ? "EXIT" : "FULLSCREEN"} <kbd>[F]</kbd>
-            </button>
+            </GlassButton>
           </div>
         </div>
         <aside className="gate-system">
@@ -89,3 +89,4 @@ export function IntroGate({ sound, toggleSound, enter, fullscreen, toggleFullscr
     <div className="gate-rail" aria-hidden>{["00","01","02","03","04","05"].map(n => <span key={n}>{n}</span>)}</div>
   </div>;
 }
+import { GlassButton } from "./components/GlassButton";

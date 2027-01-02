@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 import { Contours } from "./art";
 import { ProjectArt } from "./ProjectArt";
 import { Dossier } from "./Dossier";
+import { glassButtonClass } from "./components/GlassButton";
 import { Contact } from "./Contact";
 import { IntroGate } from "./IntroGate";
 import { PortfolioAssistant } from "./PortfolioAssistant";
@@ -59,6 +60,8 @@ export default function App() {
   const [navScrolled, setNavScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const navLinksRef = useRef<HTMLDivElement>(null);
+  const navIndicatorRef = useRef<HTMLSpanElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isDossierClosing, setIsDossierClosing] = useState(false);
@@ -82,6 +85,25 @@ export default function App() {
     setGate("closed");
   };
   const toggle = () => { const on = !sound; setSound(on); setSfxMuted(!on); setIntroMuted(!on); if (on) { preloadSfx(); playIntro(); } };
+
+  useLayoutEffect(() => {
+    const links = navLinksRef.current, indicator = navIndicatorRef.current;
+    if (!links || !indicator) return;
+    const align = () => {
+      const active = links.querySelector<HTMLElement>('.nav-link[data-active="true"]');
+      indicator.style.opacity = active ? "1" : "0";
+      if (active) {
+        const width = active.offsetWidth + 16;
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translate3d(${active.offsetLeft - 8}px, -50%, 0)`;
+      }
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(links);
+    links.querySelectorAll(".nav-link").forEach(link => observer.observe(link));
+    return () => observer.disconnect();
+  }, [chapter]);
 
   useEffect(() => {
     const locked = gate === "closed" || isDossierActive;
@@ -238,9 +260,9 @@ export default function App() {
         data-dossier-open={isDossierActive ? "true" : undefined}
         style={{ opacity: isDossierActive || gate !== "gone" ? 0 : 1, visibility: isDossierActive || gate !== "gone" ? "hidden" : "visible", pointerEvents: isDossierActive || gate !== "gone" ? "none" : "auto" }}>
         <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
-        <div className="nav-links">{chapters.slice(1).map(([id, n], i) => <button key={id} className="nav-link" data-active={chapter === i + 1 ? "true" : "false"} aria-current={chapter === i + 1 ? "location" : undefined} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
+        <div className="nav-links" ref={navLinksRef}>{chapters.slice(1).map(([id, n], i) => <button key={id} className="nav-link" data-active={chapter === i + 1 ? "true" : "false"} aria-current={chapter === i + 1 ? "location" : undefined} onClick={() => go.current(i + 1)}>{n}</button>)}<span ref={navIndicatorRef} className="nav-indicator" aria-hidden /></div>
         <div className="nav-controls">
-          <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
+          <button className="nav-audio" onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
           <button type="button" className="mobile-menu-toggle" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu} aria-controls="mobile-nav-menu" onClick={() => setMobileMenu(v => !v)}>
             <span /><span /><span />
           </button>
@@ -313,7 +335,7 @@ export default function App() {
             {projects.map((p, i) => <article key={p.name} className="card">
               <button className={`frame group ${i % 2 ? "flip" : ""}`} onClick={() => setActiveProject(p)}>
                 <span className="view"><span className="art"><ProjectArt index={i} /></span>{["left-2 top-2 border-l border-t","right-2 top-2 border-r border-t","left-2 bottom-2 border-l border-b","right-2 bottom-2 border-r border-b"].map((k) => <i key={k} className={`absolute h-4 w-4 border-paper ${k}`} />)}</span>
-                <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3>{p.meta && <span className="mt-3 font-spec text-xs text-mute">{p.meta}</span>}{p.text && <span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span>}<span className="mt-6 text-sm underline group-hover:text-cal">Open dossier</span></span>
+                  <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3>{p.meta && <span className="mt-3 font-spec text-xs text-mute">{p.meta}</span>}{p.text && <span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span>}<span className={glassButtonClass("secondary", "mt-6 self-start px-4 py-2 text-sm")}>Open dossier</span></span>
               </button>
             </article>)}
           </div></div>

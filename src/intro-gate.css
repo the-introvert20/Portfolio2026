@@ -28,6 +28,7 @@
 .gate-actions button { padding: .85rem 1.1rem; border: 1px solid var(--color-line); border-radius: 5px; background: rgba(11,14,20,.8); font-size: .85rem; font-weight: 600; }
 .gate-actions .gate-music { border-color: #38e8ff; box-shadow: 0 0 16px rgba(56,232,255,.18); }
 .gate-actions button:hover { color: #38e8ff; }
+.gate-fullscreen kbd { color: #929baa; font: .7rem var(--font-spec); margin-left: .25rem; }
 .gate-system { border: 1px solid rgba(148,163,184,.3); border-radius: 5px; background: rgba(11,14,20,.85); padding: 1rem; font: 500 .68rem/1.5 var(--font-spec); color: var(--color-mute); }
 .gate-system header, .gate-system dl div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .gate-system header { border-bottom: 1px solid var(--color-line); padding-bottom: .8rem; }

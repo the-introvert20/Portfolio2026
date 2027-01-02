@@ -1,5 +1,5 @@
 import ProfileCard from "./ProfileCard";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -12,6 +12,7 @@ import { ProjectArt } from "./ProjectArt";
 import { Dossier } from "./Dossier";
 import { Contact } from "./Contact";
 import { IntroGate } from "./IntroGate";
+import "./navbar.css";
 const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const EMAIL = "uttamrawat2102004@gmail.com";
 
@@ -53,6 +54,8 @@ export default function App() {
   const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
   const [sound, setSound] = useState(false);
   const [chapter, setChapter] = useState(0);
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isDossierClosing, setIsDossierClosing] = useState(false);
   const isDossierActive = Boolean(activeProject || isDossierClosing);
@@ -85,13 +88,35 @@ export default function App() {
     ScrollTrigger.refresh();
   }, [projects]);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "f" || e.ctrlKey || e.metaKey) return;
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setNavScrolled(window.scrollY >= 80);
     };
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
+    const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener("scroll", scroll, { passive: true });
+    scroll();
+    return () => { window.removeEventListener("scroll", scroll); cancelAnimationFrame(frame); };
   }, []);
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch { /* Fullscreen can be unavailable in embedded browsers. */ }
+  }, []);
+  useEffect(() => {
+    const sync = () => setFullscreen(!!document.fullscreenElement);
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "f" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest("input, textarea, select"))) return;
+      e.preventDefault();
+      void toggleFullscreen();
+    };
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    addEventListener("keydown", key);
+    return () => { removeEventListener("keydown", key); document.removeEventListener("fullscreenchange", sync); };
+  }, [toggleFullscreen]);
 
   useLayoutEffect(() => {
     const el = root.current!, mm = gsap.matchMedia(el);
@@ -188,11 +213,12 @@ export default function App() {
 
   return (
     <>
-      <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur"
+      <nav className="portfolio-nav fixed inset-x-3 top-3 z-40 items-center px-4 py-2 text-sm"
+        data-scrolled={navScrolled ? "true" : "false"}
         data-dossier-open={isDossierActive ? "true" : undefined}
-        style={{ opacity: isDossierActive ? 0 : 1, visibility: isDossierActive ? "hidden" : "visible", pointerEvents: isDossierActive ? "none" : "auto", transition: isDossierActive ? "none" : "opacity 180ms ease" }}>
+        style={{ opacity: isDossierActive || gate !== "gone" ? 0 : 1, visibility: isDossierActive || gate !== "gone" ? "hidden" : "visible", pointerEvents: isDossierActive || gate !== "gone" ? "none" : "auto" }}>
         <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
-        <div className="flex gap-4">{chapters.slice(1).map(([id, n], i) => <button key={id} className={chapter === i + 1 ? "text-cal" : ""} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
+        <div className="nav-links">{chapters.slice(1).map(([id, n], i) => <button key={id} className="nav-link" data-active={chapter === i + 1 ? "true" : "false"} aria-current={chapter === i + 1 ? "location" : undefined} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
         <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
       </nav>
       <div className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 md:block font-spec text-[10px]">
@@ -304,7 +330,7 @@ export default function App() {
       {gate !== "gone" && <div className="fixed inset-0 z-50">
         <div className="blade top-0" style={{ transform: gate === "parting" ? "translateX(-100%)" : "", background: gate === "closed" ? "transparent" : undefined }} />
         <div className="blade bottom-0" style={{ transform: gate === "parting" ? "translateX(100%)" : "", background: gate === "closed" ? "transparent" : undefined }} />
-        {gate === "closed" && <IntroGate sound={sound} toggleSound={toggle} enter={() => enter(sound)} />}
+        {gate === "closed" && <IntroGate sound={sound} toggleSound={toggle} enter={() => enter(sound)} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />}
       </div>}
       {activeProject && <Dossier p={activeProject} close={close} onCloseStart={startDossierClose} />}
     </>

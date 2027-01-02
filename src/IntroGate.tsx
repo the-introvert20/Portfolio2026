@@ -52,7 +52,9 @@ function GateWave({ enabled }: { enabled: boolean }) {
   return <canvas ref={canvas} width={560} height={96} className="gate-wave" aria-hidden />;
 }
 
-export function IntroGate({ sound, toggleSound, enter }: { sound: boolean; toggleSound: () => void; enter: () => void }) {
+export function IntroGate({ sound, toggleSound, enter, fullscreen, toggleFullscreen }: {
+  sound: boolean; toggleSound: () => void; enter: () => void; fullscreen: boolean; toggleFullscreen: () => void;
+}) {
   return <div className="intro-screen intro-gate">
     <Contours />
     <div className="gate-frame">
@@ -66,6 +68,9 @@ export function IntroGate({ sound, toggleSound, enter }: { sound: boolean; toggl
           <div className="gate-actions">
             <button autoFocus type="button" className="gate-music" onClick={toggleSound} aria-pressed={sound}>{sound ? "MUSIC ON" : "TURN ON MUSIC"}</button>
             <button type="button" className="gate-enter" onClick={enter}>ENTER PORTFOLIO ↗</button>
+            <button type="button" className="gate-fullscreen" onClick={toggleFullscreen} aria-pressed={fullscreen}>
+              {fullscreen ? "EXIT" : "FULLSCREEN"} <kbd>[F]</kbd>
+            </button>
           </div>
         </div>
         <aside className="gate-system">

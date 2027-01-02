@@ -34,7 +34,8 @@ function Scope({ velocity }: { velocity: () => number }) {
         g.stroke();
       };
       wave("rgba(146,155,170,.35)", 1.8, 0.7); wave("#38B2AC", 0, 1);
-      g.fillStyle = "#E5EAF0"; g.fillRect(x * w, 0, 1, h); g.fillRect(p * (w - 2), h - 20, 2, 20);
+      g.fillStyle = "rgba(229,234,240,.35)"; g.fillRect(x * w, 0, 1, h);
+      g.fillStyle = "#E5EAF0"; g.fillRect(p * (w - 2), h - 20, 2, 20);
       out.current!.textContent = `x ${x.toFixed(3)}  y ${y.toFixed(3)}  Δv ${v.toFixed(1)}  scroll ${(p * 100).toFixed(1).padStart(5, "0")}%`;
       raf = requestAnimationFrame(draw);
     };
@@ -85,6 +86,11 @@ export default function App() {
     preloadSfx(); setSound(music); setSfxMuted(!music);
     if (music) playIntro();
     setGate("parting"); setTimeout(() => setGate("gone"), 950);
+  };
+  const replayIntro = () => {
+    if (lenis.current) lenis.current.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+    setGate("closed");
   };
   const toggle = () => { const on = !sound; setSound(on); setSfxMuted(!on); setIntroMuted(!on); if (on) { preloadSfx(); playIntro(); } };
 
@@ -194,7 +200,7 @@ export default function App() {
   return (
     <>
       <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur">
-        <button className="font-display" onClick={() => go.current(0)}>UTTAM RAWAT</button>
+        <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
         <div className="flex gap-4">{chapters.slice(1).map(([id, n], i) => <button key={id} className={chapter === i + 1 ? "text-cal" : ""} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
         <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
       </nav>
@@ -207,7 +213,10 @@ export default function App() {
         <div className="stage">
           <div id="top"><section className="hero sec flex min-h-screen flex-col justify-end gap-8">
             <div className="grid items-end gap-8 md:items-start md:grid-cols-[3fr_1fr]">
-              <h1 className="text-[clamp(3rem,7vw,6.5rem)] tracking-tight text-balance">Don't Assume it Works, <span className="hero-headline-accent">Prove it</span></h1>
+              <div>
+                <h1 className="text-[clamp(3rem,7vw,6.5rem)] leading-[0.98] tracking-tight text-balance">Don't Assume it Works, <span className="hero-headline-accent">Prove it</span></h1>
+                <p className="mt-4 font-spec text-xs text-[#929BAA]">B.Tech CSE · AI &amp; Full-Stack</p>
+              </div>
               <div><ProfileCard className="hero-profile" avatarUrl="/profile.webp" name="Uttam Rawat" title="AI Engineer / Software Developer" handle="uttamrawat" status="Online" showUserInfo onContactClick={() => { window.location.href = `mailto:${EMAIL}`; }} /></div>
             </div>
             <Scope velocity={velocity} />
@@ -275,11 +284,22 @@ export default function App() {
 
         <section id="experience" className="sec grid gap-12 md:grid-cols-[1fr_2fr]">
           <div className="md:sticky md:top-28 self-start"><h2 className="!text-[clamp(2.2rem,3.4vw,4rem)]">Experience</h2>
-            <p className="mt-8 font-display text-[clamp(4rem,8vw,8rem)] leading-none">{experience[milestone][1]}</p><p className="mt-4 border-t border-line pt-3 font-spec text-xs">0{milestone + 1} / 08, {experience[milestone][0]}</p>
+            <p className="mt-8 font-display text-[clamp(4rem,8vw,8rem)] leading-none">{experience[milestone].year}</p><p className="mt-4 border-t border-line pt-3 font-spec text-xs">0{milestone + 1} / {String(experience.length).padStart(2, "0")}, {experience[milestone].timeline}</p>
           </div>
           <div className="timeline relative pl-10">
             <svg className="spine absolute left-0 top-0 h-full w-2" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden><path d="M1 0V100" stroke="#38e8ff" vectorEffect="non-scaling-stroke" /></svg>
-            {experience.map(([date, , title, text], i) => <article key={title} className={`mile relative min-h-[45vh] border-t border-line py-8 ${i % 2 ? "md:pl-[18%]" : ""}`}><i className={`absolute -left-10 top-0 h-px w-8 ${milestone === i ? "bg-cal" : "bg-mute"}`} /><p className="font-spec text-xs text-mute">0{i + 1}, {date}</p><h3 className="mt-4 text-[clamp(1.5rem,2.6vw,2.6rem)]">{title}</h3><p className="mt-4 max-w-[62ch] text-[15px]">{text}</p></article>)}
+            {experience.map(({ timeline, title, organization, credential, highlights }, i) => <article key={title} className={`mile relative min-h-[45vh] border-t border-line py-8 ${i % 2 ? "md:pl-[18%]" : ""}`}>
+              <i className={`absolute -left-10 top-0 h-px w-8 ${milestone === i ? "bg-cal" : "bg-mute"}`} />
+              <div className="flex flex-wrap items-center gap-2 font-spec text-xs text-mute">
+                <span>0{i + 1}</span><span className="border border-line px-2 py-1">{timeline}</span>
+              </div>
+              <h3 className="cursor-target mt-4 inline-block font-display text-[clamp(1.5rem,2.6vw,2.6rem)]">{title}</h3>
+              <p className="mt-3 max-w-[62ch] text-[15px] font-normal text-[#9ca3af]">{organization.split(/(1M1B \(1 Million for 1 Billion\)|Pegasystems Worldwide India Pvt\. Ltd\.|TheSmartBridge|Edunet Foundation|IBM SkillsBuild|Shell India Markets Private Limited|AICTE)/g).map((part, index) =>
+                index % 2 ? <span key={index} className="font-semibold text-[#38E8FF]">{part}</span> : part
+              )}</p>
+              {credential && <p className="mt-3 inline-block max-w-full break-all border border-line px-2 py-1 font-spec text-xs text-mute">{credential.label} {credential.id}</p>}
+              <p className="mt-4 max-w-[62ch] text-[15px]">{highlights}</p>
+            </article>)}
           </div>
         </section>
 

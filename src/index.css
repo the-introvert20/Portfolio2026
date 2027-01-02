@@ -1,4 +1,11 @@
 @import "tailwindcss";
+@font-face{
+  font-family:'Skellige Extra Bold';
+  src:url('/fonts/skellige.bold-bold.otf') format('opentype');
+  font-weight:800;
+  font-style:normal;
+  font-display:swap;
+}
 @theme{--font-display:Syne,sans-serif;--font-spec:"Fira Code",monospace;--font-sans:Manrope,sans-serif;--color-ink:#06070a;--color-slate:#0b0e14;--color-paper:#eef2f7;--color-mute:#94a3b8;--color-cal:#38e8ff;--color-line:rgba(226,232,240,.12)}
 body{background:var(--color-ink);color:var(--color-paper);font-family:var(--font-sans);overflow-x:clip}
 h1,h2,h3{font-family:var(--font-display);font-weight:800;line-height:1.05}
@@ -45,7 +52,7 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 
 .hero.sec > .grid > div{min-width:0}
 
-.hero-profile{width:min(100%,19rem);margin-inline:auto;left:-36px}
+.hero-profile{width:min(100%,19rem);margin-inline:auto;left:-44px}
 .profile-card-photo{position:absolute;inset:0;overflow:hidden}
 @media(max-width:767px){.hero-profile{width:min(100%,14rem);margin-inline:0;left:0}}
 
@@ -96,7 +103,6 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 .portrait-dither-row{display:flex;justify-content:flex-end;align-items:center}
 .portrait-dither-toggle{border:1px solid rgba(56,178,172,.45);background:#171b20;color:#38B2AC;border-radius:3px;padding:2px 6px;font:500 10px/15px var(--font-spec);letter-spacing:.04em}
 .portrait-dither-toggle:focus-visible{outline:2px solid #38B2AC;outline-offset:2px}
-.portrait-dither-row{position:relative;flex:none;min-height:20px}.portrait-dither-toggle{position:static!important;inset:auto!important;transform:none!important}
 
 /* Match the square source's existing cover crop while using contain in the veil. */
 .portrait-veil{width:auto;height:100%;aspect-ratio:1;left:50%;right:auto;transform:translateX(-50%)}
@@ -108,8 +114,8 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 }
 .intro-screen .contours{opacity:.55}
 .intro-name{
-  font-family:var(--font-display);font-size:clamp(2.8rem,7vw,5.5rem);
-  font-weight:600;letter-spacing:-.055em;line-height:1;
+  font-family:'Skellige Extra Bold',sans-serif;font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:800;letter-spacing:-.055em;line-height:1;
   animation:intro-name-in 900ms cubic-bezier(.2,.65,.3,1) both;
 }
 .intro-controls{

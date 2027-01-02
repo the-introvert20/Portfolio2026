@@ -13,15 +13,45 @@ export const toolkit: [string, string[]][] = [
  ["AI / ML", ["RAG","FAISS","SentenceTransformers","Whisper","Ollama","Groq","IBM watsonx.ai","IBM Granite","Watson Assistant"]],
  ["Tools & platforms", ["Git","GitHub","VS Code","Vitest","Pega","IBM Cloud"]],
 ];
-export const experience: [string, string, string, string][] = [
- ["Dec 2026","2026","Agnirva AI Internship Program","Shortlisted. SWAYAM Plus under AICTE NEAT 5.0."],
- ["Aug–Sep 2026","2026","Pega National Internship Program","Pegasystems and SmartBridge. 5-week program, capstone and completion certificate."],
- ["Jun 2026","2026","1M1B Green Internship, Batch 5","AI for Sustainability. THDC-IHET campus audit of waste, water, energy and transport."],
- ["Mar 2026","2026","EduLinkUp Internship","AI/ML GenAI Foundations."],
- ["Virtual","7.0","Infosys Springboard Internship 7.0","Batch 5, Artificial Intelligence."],
- ["Virtual","IBM","IBM SkillsBuild / Edunet Foundation","Virtual internship (TravelBuddy)."],
- ["Aug 2025","2025","Google Cloud Arcade Facilitator Program","Cohort 2, GDG on Campus Graphic Era."],
- ["2025–2026","2026","Open source and hackathons","GSSoC 2025 and 2026, ELUSOC 2026, Smart India Hackathon 2025, Odoo x KSV 2026, AWS Student AI Bootcamp, ELUCode on Unstop."],
+export type Experience = {
+ title: string; timeline: string; year: string; organization: string;
+ credential?: { label: string; id: string }; highlights: string;
+};
+export const experience: Experience[] = [
+ {
+  title: "AI for Sustainability Virtual Internship",
+  timeline: "July 2026 – September 2026", year: "2026",
+  organization: "1M1B (1 Million for 1 Billion), supported by AICTE, in collaboration with IBM SkillsBuild",
+  credential: { label: "Certificate ID", id: "INTERNSHIP_17828984086a44dee80acf6" },
+  highlights: "Hands-on exposure to AI, responsible AI, sustainability concepts aligned with UN SDGs, Agentic AI, and RAG systems.",
+ },
+ {
+  title: "National Internship Program (NIP)",
+  timeline: "August 4, 2026 – September 3, 2026 (60 hours)", year: "2026",
+  organization: "Pegasystems Worldwide India Pvt. Ltd. in collaboration with TheSmartBridge",
+  credential: { label: "Certificate ID", id: "PEGA-SW-NIP-2026-032" },
+  highlights: "Industry-integrated learning covering workflow automation, low-code technologies, and real-world project implementation.",
+ },
+ {
+  title: "Green Skills & Applied AI Internship",
+  timeline: "70+ hours (Aug 2026 / ~4 months ago)", year: "2026",
+  organization: "1M1B (1 Million for 1 Billion) / AICTE",
+  highlights: "Built a Water Quality Detection project using AI for real-world environmental problems.",
+ },
+ {
+  title: "6-week Internship in Artificial Intelligence & Machine Learning",
+  timeline: "December 10, 2025 – January 21, 2026", year: "2026",
+  organization: "Edunet Foundation in collaboration with AICTE and IBM SkillsBuild",
+  credential: { label: "Student ID", id: "STU6673265ddd92f1718822493" },
+  highlights: "Strengthened fundamentals in AI & ML with hands-on exposure beyond theory.",
+ },
+ {
+  title: "4-week Virtual Internship on Artificial Intelligence and Data Analytics (Skills4Future)",
+  timeline: "July 15, 2025 – August 16, 2025", year: "2025",
+  organization: "AICTE, Shell India Markets Private Limited, and Edunet Foundation",
+  credential: { label: "Student ID", id: "STU6673265ddd92f1718822493" },
+  highlights: "Focused on Green Skills, AI, and Data Analytics under the Skills4Future program.",
+ },
 ];
 // Paste real URLs here; empty links stay hidden.
 export const links = { github: "", linkedin: "", resume: "" };

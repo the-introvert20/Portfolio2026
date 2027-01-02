@@ -134,7 +134,7 @@ const PHOTO_STYLE = {
 
 const SCRIM_STYLE = {
   background:
-    'linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.57) 6%, rgba(0, 0, 0, 0.5) 12%, rgba(0, 0, 0, 0.4) 19%, rgba(0, 0, 0, 0.28) 26%, rgba(0, 0, 0, 0.16) 33%, rgba(0, 0, 0, 0.07) 40%, rgba(0, 0, 0, 0.02) 46%, rgba(0, 0, 0, 0) 52%)'
+    'linear-gradient(to top, rgba(6, 7, 10, 0.96) 0%, rgba(6, 7, 10, 0.88) 18%, rgba(6, 7, 10, 0.55) 30%, rgba(6, 7, 10, 0) 52%)'
 };
 
 const GLARE_STYLE = {
@@ -158,7 +158,7 @@ const LAYER = 'pointer-events-none absolute inset-0 rounded-[inherit]';
 const HOLO = `${LAYER} [mix-blend-mode:var(--pc-blend)]`;
 const HOLO_LAYER = 'absolute inset-0';
 const PHOTO = 'pointer-events-none absolute select-none object-cover object-bottom';
-const INFO = 'absolute bottom-[18px] left-5 right-5 text-white';
+const INFO = 'absolute bottom-[18px] left-5 right-5 z-[2] text-white';
 const NAME = 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-[inherit]';
 const TITLE = 'mx-0 mb-0 mt-1 text-[14px] leading-[1.45] text-white/78';
 const TILE_RIM = `${LAYER} [box-shadow:inset_0_0_0_1px_var(--pc-tile-edge),inset_0_1px_0_var(--pc-tile-highlight)]`;
@@ -168,7 +168,7 @@ const AVATAR =
 const AVATAR_IMAGE = 'block h-full w-full object-cover object-top';
 const META = 'flex min-w-0 flex-1 flex-col gap-[3px]';
 const HANDLE =
-  'overflow-hidden text-ellipsis whitespace-nowrap text-[14px] font-semibold leading-[1.25] text-[var(--pc-ink)]';
+  'min-w-0 whitespace-nowrap text-[11px] font-semibold leading-[1.25] text-[var(--pc-ink)]';
 const STATUS =
   "flex items-center gap-1.5 whitespace-nowrap text-[12.5px] leading-[1.25] text-[var(--pc-muted)] before:h-1.5 before:w-1.5 before:flex-none before:rounded-full before:bg-[var(--pc-status)] before:content-['']";
 const CONTACT =
@@ -456,9 +456,9 @@ const ProfileCard = ({
             </>
           )}
           <span className={TILE_RIM} />
+          {avatarUrl && <button type="button" className="portrait-dither-toggle absolute right-2 top-2 z-[3]" aria-pressed={ditherEnabled} onClick={() => setDitherEnabled(v => !v)}>DITHER {ditherEnabled ? "ON" : "OFF"}</button>}
         </div>
 
-        {avatarUrl && <div className="portrait-dither-row"><button type="button" className="portrait-dither-toggle" aria-pressed={ditherEnabled} onClick={() => setDitherEnabled(v => !v)}>DITHER {ditherEnabled ? "ON" : "OFF"}</button></div>}
         {showUserInfo && (
           <div className={FOOTER} style={{ position: "relative" }}>
             

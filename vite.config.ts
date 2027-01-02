@@ -15,16 +15,13 @@ function localChatApi(mode: string): Plugin {
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(Buffer.from(chunk));
           const body = Buffer.concat(chunks);
-          const request = new Request(`http://localhost${req.url}`, {
-            method: req.method,
-            headers: req.headers as Record<string, string>,
-            ...(!["GET", "HEAD"].includes(req.method || "GET") && body.length ? { body } : {}),
-          });
           const { default: handler } = await server.ssrLoadModule("/api/chat.ts");
-          const response: Response = await handler(request);
-          res.statusCode = response.status;
-          response.headers.forEach((value, name) => res.setHeader(name, value));
-          res.end(Buffer.from(await response.arrayBuffer()));
+          const response = {
+            status(code: number) { res.statusCode = code; return this; },
+            json(value: unknown) { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(value)); },
+            end() { res.end(); },
+          };
+          await handler({ method: req.method, body: body.toString("utf8") }, response);
         } catch {
           res.statusCode = 500;
           res.setHeader("Content-Type", "application/json");

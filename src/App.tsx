@@ -7,7 +7,9 @@ import { chapters, projects, toolkit, experience, links, type Project } from "./
 import { preloadSfx, playHandoff, setSfxMuted } from "./utils/sfxAudio";
 import { playIntro, setIntroMuted, energy } from "./utils/ambientAudio";
 gsap.registerPlugin(ScrollTrigger);
-import { Contours, Art } from "./art";
+import { Contours } from "./art";
+import { ProjectArt } from "./ProjectArt";
+import { Dossier } from "./Dossier";
 const MQ = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const EMAIL = "uttamrawat2102004@gmail.com";
 
@@ -45,31 +47,6 @@ function Scope({ velocity }: { velocity: () => number }) {
   return <div className="border-y border-line"><canvas ref={ref} className="block h-[24vh] w-full" /><p ref={out} className="border-t border-line py-2 font-spec text-xs text-mute whitespace-pre-wrap" /></div>;
 }
 
-function Dossier({ p, close }: { p: Project; close: () => void }) {
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    btn.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
-  }, [close]);
-  return (
-    <div role="dialog" aria-modal="true" aria-label={p.name} data-lenis-prevent className="fixed inset-0 z-50 overflow-auto bg-ink p-6 md:p-16">
-      <button ref={btn} className="btn" onClick={close}>Close (Esc)</button>
-      <h2 className="mt-10">{p.name}</h2>
-      <p className="font-spec text-xs text-mute mt-3">{p.meta}</p>
-      <p className="mt-6 max-w-xl">{p.text}</p>
-      <svg viewBox="0 0 620 80" className="mt-10 w-full max-w-3xl" role="img" aria-label={p.flow.join(" to ")}>
-        {p.flow.map((s, i) => <g key={s} transform={`translate(${i * 220} 10)`}>
-          <rect width="178" height="56" fill="#0b0e14" stroke="#475569" />
-          <text x="89" y="33" textAnchor="middle" fill="#eef2f7" fontSize="13">{s}</text>
-          {i < 2 && <path d="M178 28h42m-7-5 7 5-7 5" stroke="#38e8ff" fill="none" />}
-        </g>)}
-      </svg>
-    </div>
-  );
-}
-
 export default function App() {
   const [gate, setGate] = useState<"closed" | "parting" | "gone">("closed");
   const [sound, setSound] = useState(false);
@@ -99,6 +76,9 @@ export default function App() {
     document.documentElement.style.overflow = locked ? "hidden" : "";
     locked ? lenis.current?.stop() : lenis.current?.start();
   }, [gate, open]);
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [projects]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "f" || e.ctrlKey || e.metaKey) return;
@@ -147,9 +127,9 @@ export default function App() {
       const skew = gsap.quickTo(".card", "skewX", { duration: 0.3 });
       const settle = () => { skew(0); };
       let idx = 0;
-      const h = gsap.to(t, { x: () => -dist(), ease: "none", scrollTrigger: { ...pin("#work", "+=250%"), onUpdate: (s) => {
+      const h = gsap.to(t, { x: () => -dist(), ease: "none", scrollTrigger: { ...pin("#work", `+=${Math.max(1, projects.length - 1) * (250 / 3)}%`), onUpdate: (s) => {
         skew(gsap.utils.clamp(-4, 4, s.getVelocity() / -400));
-        const n = Math.round(s.progress * 3);
+        const n = Math.round(s.progress * Math.max(0, projects.length - 1));
         if (n !== idx) { idx = n; setSlide(n); playHandoff(); }
       } } });
       workST = h.scrollTrigger;
@@ -159,7 +139,11 @@ export default function App() {
         gsap.fromTo(c, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: st });
         gsap.fromTo(c.querySelector(".art"), { xPercent: 8 }, { xPercent: -8, ease: "none", scrollTrigger: { ...st, start: "left right", end: "right left" } });
       });
-      jump.current = (i) => { const s = workST!; l?.scrollTo(s.start + (i / 3) * (s.end - s.start)); };
+      jump.current = (i) => {
+        const s = workST!;
+        const y = s.start + (i / Math.max(1, projects.length - 1)) * (s.end - s.start);
+        l ? l.scrollTo(y) : window.scrollTo(0, y);
+      };
 
       const k = gsap.timeline({ scrollTrigger: pin("#toolkit", "+=120%") })
         .fromTo(".iris", { clipPath: "inset(45% 45% 45% 45%)" }, { clipPath: "inset(0% 0% 0% 0%)" })
@@ -199,7 +183,8 @@ export default function App() {
 
   return (
     <>
-      <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur">
+      <nav className="fixed inset-x-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 border border-line bg-slate/70 px-4 py-2 text-sm backdrop-blur"
+        style={{ opacity: open ? 0 : 1, visibility: open ? "hidden" : "visible", pointerEvents: open ? "none" : "auto", transition: "opacity 180ms ease" }}>
         <button className="font-display" onClick={replayIntro}>UTTAM RAWAT</button>
         <div className="flex gap-4">{chapters.slice(1).map(([id, n], i) => <button key={id} className={chapter === i + 1 ? "text-cal" : ""} onClick={() => go.current(i + 1)}>{n}</button>)}</div>
         <button onClick={toggle} aria-pressed={sound}>Audio {sound ? "on" : "off"}</button>
@@ -261,13 +246,13 @@ export default function App() {
 
         <section id="work" className="sec pin">
           <div className="flex flex-wrap items-end justify-between gap-4"><h2>Selected work</h2>
-            <div className="hidden md:flex items-center gap-2 font-spec text-xs">{projects.map((p, i) => <button key={p.name} aria-label={`Show ${p.name}`} className={`h-3 w-3 border ${slide === i ? "border-cal bg-cal" : "border-mute"}`} onClick={() => jump.current(i)} />)}<span className="ml-4">0{slide + 1} / 04</span></div>
+            <div className="hidden md:flex items-center gap-2 font-spec text-xs">{projects.map((p, i) => <button key={p.name} aria-label={`Show ${p.name}`} className={`h-3 w-3 border ${slide === i ? "border-cal bg-cal" : "border-mute"}`} onClick={() => jump.current(i)} />)}<span className="ml-4">{String(slide + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
           </div>
           <div className="mt-6"><div className="track">
             {projects.map((p, i) => <article key={p.name} className="card">
               <button className={`frame group ${i % 2 ? "flip" : ""}`} onClick={() => setOpen(p)}>
-                <span className="view"><span className="art"><Art i={i} /></span>{["left-2 top-2 border-l border-t","right-2 top-2 border-r border-t","left-2 bottom-2 border-l border-b","right-2 bottom-2 border-r border-b"].map((k) => <i key={k} className={`absolute h-4 w-4 border-paper ${k}`} />)}</span>
-                <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">0{i + 1}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3><span className="mt-3 font-spec text-xs text-mute">{p.meta}</span><span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span><span className="mt-6 text-sm underline group-hover:text-cal">Open dossier</span></span>
+                <span className="view"><span className="art"><ProjectArt index={i} /></span>{["left-2 top-2 border-l border-t","right-2 top-2 border-r border-t","left-2 bottom-2 border-l border-b","right-2 bottom-2 border-r border-b"].map((k) => <i key={k} className={`absolute h-4 w-4 border-paper ${k}`} />)}</span>
+                <span className="flex flex-col justify-end p-6 md:p-8"><span className="font-spec text-xs text-cal">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-3 text-[clamp(1.6rem,2.8vw,3rem)]">{p.name}</h3>{p.meta && <span className="mt-3 font-spec text-xs text-mute">{p.meta}</span>}{p.text && <span className="mt-4 max-w-[62ch] text-[15px]">{p.text}</span>}<span className="mt-6 text-sm underline group-hover:text-cal">Open dossier</span></span>
               </button>
             </article>)}
           </div></div>

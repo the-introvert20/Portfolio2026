@@ -66,13 +66,14 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 .about .profile-intro{display:grid;gap:.8rem;margin-top:1.5rem;max-width:58ch;font-size:clamp(.9rem,1.12vw,1rem);line-height:1.55;color:var(--color-paper)}
 .about .profile-interests{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--color-line)}
 .about .profile-interests h3,.about .education-label{color:var(--color-mute)}
-.about .profile-interests ul{display:flex;flex-wrap:wrap;gap:.25rem .65rem;margin-top:.55rem;font-size:.82rem;line-height:1.5;color:var(--color-mute)}
-.about .profile-interests li:not(:last-child)::after{content:" ·";color:var(--color-cal);margin-left:.2rem}
-.about .bio,.about .edu{min-width:0;align-self:start}
+.about .profile-interests ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem .65rem;margin-top:.55rem;font-size:.82rem;line-height:1.5;color:var(--color-mute)}
+.about .profile-interests li{grid-column:span 2}
+.about .profile-interests li:nth-last-child(-n+2){grid-column:span 3}
+.about .bio,.about .edu{min-width:0;align-self:start;background:rgba(6,7,10,.45)}
 .about .education-label{margin-bottom:.85rem}
 .about .education-entry{padding:1.1rem 0;border-top:1px solid var(--color-line)}
 .about .education-entry:last-child{border-bottom:1px solid var(--color-line)}
-.about .education-entry h3{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.5rem;align-items:baseline;line-height:1.25}
+.about .education-entry h3{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.5rem;align-items:baseline;line-height:1.35}
 .about .education-index{font-family:var(--font-spec);font-size:.72rem;font-weight:400;color:var(--color-mute)}
 .about .education-title{font-family:var(--font-display);font-size:clamp(1.15rem,1.65vw,1.5rem);font-weight:600;letter-spacing:-.025em;text-wrap:balance}
 .about .education-institution{margin:.5rem 0 0 2.5rem;font-size:.9rem;line-height:1.45;color:var(--color-mute)}
@@ -81,6 +82,14 @@ h2{font-size:clamp(3rem,6vw,5.5rem)}
 @media(min-width:768px) and (prefers-reduced-motion:no-preference){
   .about{height:100%;min-height:0;padding-top:5rem;padding-bottom:2rem;column-gap:clamp(2rem,4.5vw,5rem)}
   .about .bio,.about .edu{max-height:calc(100vh - 7rem);overflow-y:auto}
+}
+@media(min-width:768px){
+  .about.sec{padding-right:max(6rem,8vw)}
+}
+@media(max-width:480px){
+  .about .profile-interests ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about .profile-interests li,.about .profile-interests li:nth-last-child(-n+2){grid-column:span 1}
+  .about .profile-interests li:last-child{grid-column:1 / -1}
 }
 @media(min-width:768px) and (max-width:1050px), (min-width:768px) and (max-height:760px){
   .about .profile-intro{gap:.6rem;margin-top:1rem;line-height:1.45}
